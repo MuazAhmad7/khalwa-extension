@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex" />
+    <title>Khalwa</title>
+    <style>
+      :root { --ink: 10 12 18; --paper: #fff; --haze: 214 174 98; }
+      @media (prefers-color-scheme: dark) { :root { --ink: 240 243 248; --paper: #08090c; --haze: 196 146 58; } }
+      html { background: var(--paper); }
+      body { margin: 0; min-height: 100vh; color: rgb(var(--ink)); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+        background: radial-gradient(120% 70% at 50% 110%, rgb(var(--haze) / .24), rgb(var(--haze) / 0) 70%); }
+      .brand { position: fixed; left: 22px; top: 18px; display: flex; align-items: center; gap: 8px; font-weight: 600; }
+      main { box-sizing: border-box; max-width: 440px; min-height: 100vh; margin: auto; padding: 64px 22px 22px; display: grid; align-content: center; }
+      h1 { margin: 0 0 6px; font-size: 19px; line-height: 1.3; font-weight: 600; text-wrap: balance; }
+      p { margin: 0; color: rgb(var(--ink) / .7); }
+      [data-for="sharing"] { display: none; }
+      [data-view="sharing"] main { align-content: start; }
+      [data-view="sharing"] [data-for="sharing"] { display: block; }
+      [data-view="sharing"] [data-for=""], [data-view="question"] main > * { display: none; }
+      #sharing { margin: 14px 0 0; }
+      /* Quran Lab's own sheet and settings, in this page's colors. The words and the two
+         answers are theirs. The accent fills one answer and writes the other: soft enough that the
+         first doesn't shout, strong enough that the second never looks switched off. */
+      quranlab-consent, quranlab-sharing-settings { --ql-accent: rgb(62 66 76); --ql-accent-fg: #fff; --ql-fg: rgb(10 12 18); --ql-bg: #fff; --ql-radius: 24px; }
+      @media (prefers-color-scheme: dark) { quranlab-consent, quranlab-sharing-settings { --ql-accent: rgb(200 204 213); --ql-accent-fg: rgb(10 12 18); --ql-fg: rgb(240 243 248); --ql-bg: #16181d; } }
+    </style>
+    <script src="config.js"></script>
+    <script src="bridge.js" defer></script>
+  </head>
+  <body>
+    <span class="brand">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="37.96 9.16" transform="rotate(-10 12 12)"/><circle cx="17.3" cy="6.7" r="1.6" fill="currentColor"/></svg>
+      Khalwa
+    </span>
+    <main>
+      <section data-for="">
+        <h1>This page listens for Khalwa</h1>
+        <p>
+          The listening model (TajweedFormer, by Quran Lab) runs here, on your computer. The sound
+          stays here unless you choose to share recordings with Quran Lab. There is nothing to do on this page.
+        </p>
+      </section>
+      <section data-for="sharing">
+        <h1>Sharing recordings with Quran Lab</h1>
+        <p id="sharing-says" role="status"></p>
+        <div id="sharing"></div>
+      </section>
+    </main>
+  </body>
+</html>

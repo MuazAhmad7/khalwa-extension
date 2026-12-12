@@ -1,0 +1,608 @@
+/* Khalwa: the blocked page.
+
+   White with a soft gold haze rising from the bottom (near-black in dark mode). The
+   logo's ring sits in the middle and fills with ink as you memorize, with a point for
+   each ayah; hovering a point opens a glass bubble that shows that ayah. Geometry
+   (--s, --b, --big, --ar) is set by blocked.js to fit the window. */
+
+:root {
+  --ink: 10, 12, 18;
+  --paper: 255, 255, 255;
+  --soft: rgba(10, 12, 18, 0.58);
+  --faint: rgba(10, 12, 18, 0.3);
+  --track: rgba(10, 12, 18, 0.07);
+  --gold: 196, 146, 58;
+  --gold-ink: rgb(138, 98, 32);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: cubic-bezier(0.3, 1.4, 0.5, 1);
+  color-scheme: light;
+}
+
+:root.dark {
+  --ink: 240, 243, 248;
+  --paper: 8, 9, 12;
+  --soft: rgba(240, 243, 248, 0.6);
+  --faint: rgba(240, 243, 248, 0.3);
+  --track: rgba(240, 243, 248, 0.1);
+  --gold-ink: rgb(226, 190, 118);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  color: rgb(var(--ink));
+  font: 400 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(70% 55% at 50% -8%, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(62% 46% at 26% 110%, rgba(196, 146, 58, 0.43), rgba(196, 146, 58, 0) 70%),
+    radial-gradient(56% 42% at 80% 106%, rgba(222, 184, 110, 0.38), rgba(222, 184, 110, 0) 70%),
+    radial-gradient(38% 42% at 100% 42%, rgba(236, 214, 168, 0.22), rgba(236, 214, 168, 0) 70%),
+    radial-gradient(36% 40% at 0% 48%, rgba(236, 214, 168, 0.19), rgba(236, 214, 168, 0) 70%),
+    linear-gradient(180deg, #ffffff 0%, #ffffff 46%, #fbfbfc 80%, #f5f6f8 100%);
+}
+
+:root.dark body {
+  background:
+    radial-gradient(62% 46% at 26% 112%, rgba(196, 146, 58, 0.3), rgba(196, 146, 58, 0) 70%),
+    radial-gradient(56% 42% at 80% 108%, rgba(222, 184, 110, 0.17), rgba(222, 184, 110, 0) 70%),
+    radial-gradient(38% 42% at 100% 42%, rgba(196, 146, 58, 0.07), rgba(196, 146, 58, 0) 70%),
+    radial-gradient(36% 40% at 0% 48%, rgba(196, 146, 58, 0.06), rgba(196, 146, 58, 0) 70%),
+    linear-gradient(180deg, #060709 0%, #08090c 50%, #0e0d0b 100%);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.brand {
+  position: fixed;
+  top: 28px;
+  left: 32px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.brand svg {
+  width: 20px;
+  height: 20px;
+}
+
+.stage {
+  display: grid;
+  justify-items: center;
+  gap: 30px;
+  padding: 24px;
+}
+
+/* ---------- The ring ---------- */
+
+.dial {
+  --s: 376px;
+  position: relative;
+  width: var(--s);
+  height: var(--s);
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ring path {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.track {
+  stroke: var(--track);
+}
+
+.fill {
+  stroke: rgb(var(--ink));
+  stroke-dasharray: 0 200;
+  transition: stroke-dasharray 1.5s var(--ease), opacity 0.2s;
+}
+
+/* A countdown drains second by second. */
+.dial.live .fill {
+  transition: stroke-dasharray 1s linear;
+}
+
+.fill.empty {
+  opacity: 0;
+}
+
+/* What's in the middle when no bubble is open: the surah and the ayah you're on. */
+.centre {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.3s ease 0.1s, filter 0.3s ease 0.1s, transform 0.4s var(--ease) 0.1s;
+}
+
+.over {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--soft);
+}
+
+.big {
+  font-size: var(--big, 60px);
+  line-height: 1.05;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.big.word {
+  font-size: calc(var(--big, 60px) * 0.42);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-top: 4px;
+}
+
+.big svg {
+  display: block;
+  width: calc(var(--big, 60px) * 0.8);
+  height: calc(var(--big, 60px) * 0.8);
+}
+
+.dial.peek .centre {
+  opacity: 0;
+  filter: blur(6px);
+  transform: translate(-50%, -50%) scale(0.9);
+  transition: opacity 0.2s, filter 0.2s, transform 0.3s;
+}
+
+/* ---------- Points ---------- */
+
+.pt {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  z-index: 3;
+}
+
+.pt i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgb(var(--paper));
+  box-shadow: inset 0 0 0 1.5px var(--faint), 0 0 0 3px rgb(var(--paper));
+  transition: transform 0.35s var(--spring);
+}
+
+.pt.done i {
+  width: 12px;
+  height: 12px;
+  background: rgb(var(--ink));
+  box-shadow: 0 0 0 3px rgb(var(--paper));
+}
+
+.pt.now i {
+  width: 14px;
+  height: 14px;
+  box-shadow: inset 0 0 0 2.5px rgb(var(--ink)), 0 0 0 3px rgb(var(--paper)), 0 0 0 9px rgba(var(--gold), 0.16);
+}
+
+.pt:hover i,
+.pt.on i {
+  transform: scale(1.45);
+}
+
+.pt:focus-visible,
+.dot:focus-visible,
+.btn:focus-visible {
+  outline: 2px solid rgba(var(--ink), 0.55);
+  outline-offset: 2px;
+}
+
+.pt:focus:not(:focus-visible),
+.dot:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.num {
+  position: absolute;
+  width: 48px;
+  margin: -10px 0 0 -24px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  pointer-events: none;
+  transition: color 0.2s;
+}
+
+.num.now {
+  font-weight: 600;
+}
+
+.num.next {
+  color: var(--faint);
+}
+
+.num.on {
+  color: rgb(var(--ink));
+}
+
+/* ---------- The bubble ----------
+   Closed, it is tucked into the point it came from (blocked.js sets transform-origin
+   there); open, it fills the middle of the ring. glass.js gives it a refraction map. */
+
+.bubble {
+  --b: 224px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--b);
+  height: var(--b);
+  margin: calc(var(--b) / -2) 0 0 calc(var(--b) / -2);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.3);
+  -webkit-backdrop-filter: saturate(1.4);
+  backdrop-filter: saturate(1.4);
+  box-shadow:
+    inset 0 0 0 1px rgba(10, 14, 30, 0.16),
+    inset 0 18px 26px -14px rgba(255, 255, 255, 1),
+    inset 0 -22px 30px -18px rgba(8, 14, 40, 0.3),
+    inset 14px 0 26px -18px rgba(var(--gold), 0.35),
+    inset -14px 0 26px -18px rgba(6, 8, 14, 0.22),
+    0 2px 3px rgba(8, 12, 30, 0.08),
+    0 18px 34px -18px rgba(8, 12, 30, 0.22);
+  transform: scale(0.06);
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 0.42s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.14s linear 0.28s, visibility 0s linear 0.45s;
+}
+
+.bubble.open {
+  transform: scale(1);
+  opacity: 1;
+  visibility: visible;
+  transition: transform 0.72s cubic-bezier(0.3, 1.25, 0.5, 1), opacity 0.16s linear, visibility 0s;
+}
+
+:root.dark .bubble {
+  background: rgba(24, 26, 32, 0.46);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    inset 0 18px 26px -16px rgba(255, 255, 255, 0.24),
+    inset 0 -22px 30px -18px rgba(0, 0, 0, 0.5),
+    inset 14px 0 26px -18px rgba(var(--gold), 0.42),
+    inset -14px 0 26px -18px rgba(0, 0, 0, 0.4),
+    0 18px 34px -16px rgba(0, 0, 0, 0.6);
+}
+
+.bubble .light,
+.bubble .rim {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+/* A bright spot up top, and gold light gathered at the bottom. */
+.bubble .light {
+  background:
+    radial-gradient(44% 22% at 38% 9%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(58% 24% at 52% 95%, rgba(var(--gold), 0.2), rgba(var(--gold), 0) 72%);
+}
+
+:root.dark .bubble .light {
+  background:
+    radial-gradient(44% 22% at 38% 9%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(58% 24% at 52% 95%, rgba(var(--gold), 0.26), rgba(var(--gold), 0) 72%);
+}
+
+/* A fine rainbow edge, as thick glass splits light at its rim. */
+.bubble .rim {
+  padding: 1.5px;
+  opacity: 0.65;
+  background: conic-gradient(from 200deg, rgba(255, 150, 190, 0.9), rgba(140, 190, 255, 1), rgba(160, 250, 215, 0.8), rgba(220, 170, 255, 0.9), rgba(255, 210, 160, 0.9), rgba(255, 150, 190, 0.9));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+:root.dark .bubble .rim {
+  opacity: 0.4;
+}
+
+.panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 18px;
+  text-align: center;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.panel .lab {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--soft);
+}
+
+.panel .ar {
+  margin: 0;
+  font-family: "Amiri Quran", "Amiri", "Noto Naskh Arabic", "Geeza Pro", serif;
+  font-size: var(--ar, 25px);
+  line-height: 1.85;
+}
+
+.panel .st {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--gold-ink);
+}
+
+.panel .st.off {
+  color: var(--soft);
+}
+
+/* The ayah writes itself in, word by word (each word's --d is its delay). */
+.panel .w {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(7px);
+  transform: translateY(6px);
+  transition: opacity 0.14s, filter 0.14s, transform 0.14s;
+}
+
+.panel.in .w {
+  opacity: 1;
+  filter: blur(0);
+  transform: none;
+  transition: opacity 0.55s ease var(--d), filter 0.7s ease var(--d), transform 0.7s var(--ease) var(--d);
+}
+
+/* ---------- The dot and its message ---------- */
+
+.dot {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  z-index: 3;
+}
+
+.dot i {
+  grid-area: 1 / 1;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+.dot .core {
+  background: rgb(var(--ink));
+}
+
+.dot .pulse {
+  border: 1.5px solid rgb(var(--ink));
+  opacity: 0;
+}
+
+.dot.go .pulse {
+  animation: pulse 0.9s var(--ease) var(--t, 0s) both;
+}
+
+.msg {
+  position: absolute;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  font-size: 16px;
+  letter-spacing: 0.005em;
+  color: var(--soft);
+  transform: translateY(-50%);
+}
+
+.msg b {
+  font-weight: 400;
+  color: rgb(var(--ink));
+}
+
+/* On a narrow window the message sits under the ring instead of beside the dot. */
+.msg.below {
+  position: static;
+  transform: none;
+  justify-content: center;
+  margin-top: -12px;
+}
+
+.msg .c {
+  visibility: hidden;
+}
+
+.msg .caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 17px;
+  margin-left: 2px;
+  background: rgb(var(--ink));
+  visibility: hidden;
+}
+
+.msg.go .c {
+  animation: type 0.01s linear var(--t) both;
+}
+
+.msg.go .caret {
+  animation: type 0.01s linear var(--t) both, blink 0.9s steps(1) var(--t) 3 both;
+}
+
+/* ---------- The button ---------- */
+
+.actions {
+  display: grid;
+  justify-items: center;
+  animation: up 0.8s var(--ease) 1.2s both;
+}
+
+.btn {
+  height: 52px;
+  padding: 0 34px;
+  border: 0;
+  border-radius: 999px;
+  background: #ffffff;
+  color: rgb(10, 12, 18);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 0 0 0.5px rgba(10, 14, 30, 0.14), 0 1px 2px rgba(10, 14, 30, 0.1), 0 14px 30px -12px rgba(10, 14, 30, 0.3);
+  transition: transform 0.36s cubic-bezier(0.3, 1.7, 0.45, 1), box-shadow 0.3s;
+}
+
+/* Under the pointer it swells a little, like a bubble: the shadow under it stays as it was. */
+.btn:hover {
+  transform: scale(1.045);
+}
+
+.btn:active {
+  transform: scale(0.98);
+  transition-duration: 0.1s;
+}
+
+:root.dark .btn {
+  background: rgb(240, 243, 248);
+  color: rgb(6, 8, 13);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 30px -12px rgba(0, 0, 0, 0.7);
+}
+
+.btn[hidden] {
+  display: none;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@keyframes type {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes blink {
+  0% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+.pt.pop i {
+  animation: pop 0.4s var(--spring) var(--t, 0s) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill,
+  .bubble,
+  .bubble.open,
+  .centre,
+  .panel .w,
+  .panel.in .w {
+    transition-duration: 0.01s !important;
+    transition-delay: 0s !important;
+  }
+
+  .msg .c,
+  .msg .caret,
+  .msg.go .c,
+  .msg.go .caret,
+  .dot.go .pulse,
+  .actions,
+  .pt.pop i {
+    animation: none !important;
+  }
+
+  .msg .c {
+    visibility: visible;
+  }
+}

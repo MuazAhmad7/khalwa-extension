@@ -1,0 +1,18 @@
+# Quran Lab key (QURANLAB_KEY) and the skill's last-checked stamp
+bridge/config.js
+share/
+.claude/skills/quranlab-sdk/quranlab-sdk.checked
+
+.DS_Store
+tests/listen/fixtures/
+# The production key, for the hosted listening page
+bridge/config.production.js
+# What is put together for deploying the site
+deploy/
+
+# Kept on this computer only: old design try-outs, old builds, working files of the brand
+# pictures, and the record of what was declared to Quran Lab
+previews/
+backup/
+brand/.work/
+.claude/skills/quranlab-sdk/declaration-sent.json

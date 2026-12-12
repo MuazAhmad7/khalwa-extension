@@ -1,0 +1,156 @@
+{
+  "manifest_version": 3,
+  "name": "Khalwa",
+  "version": "4.10.0",
+  "description": "Memorize the Quran on quran.com: set aside a Khalwa session, pick your ayahs, and distractions stay blocked until you finish.",
+  "permissions": [
+    "storage",
+    "tabs",
+    "alarms",
+    "declarativeNetRequest",
+    "scripting",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://quran.com/*",
+        "*://*.quran.com/*"
+      ],
+      "js": [
+        "alive.js",
+        "chapters.js",
+        "glass.js",
+        "drag.js",
+        "motion.js",
+        "listen/client.js",
+        "listen/wait.js",
+        "listen/tap.js",
+        "recite.js",
+        "content.js",
+        "panel.js"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "http://localhost:8765/*"
+      ],
+      "js": [
+        "listen/follow.js",
+        "listen/engine.js",
+        "listen/madd-table.js",
+        "listen/listener.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "exclude_matches": [
+        "*://quran.com/*",
+        "*://*.quran.com/*",
+        "http://localhost:8765/*"
+      ],
+      "js": [
+        "listen/loose.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "exclude_matches": [
+        "*://quran.com/*",
+        "*://*.quran.com/*",
+        "http://localhost:8765/*"
+      ],
+      "js": [
+        "alive.js",
+        "chapters.js",
+        "glass.js",
+        "drag.js",
+        "listen/client.js",
+        "listen/wait.js",
+        "listen/tap.js",
+        "captions.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "exclude_matches": [
+        "*://quran.com/*",
+        "*://*.quran.com/*",
+        "http://localhost:8765/*"
+      ],
+      "js": [
+        "alive.js",
+        "glass.js",
+        "drag.js",
+        "motion.js",
+        "panel.js",
+        "find.js",
+        "adapt.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Khalwa",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "options_page": "options.html",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "blocked.html",
+        "blocked.js",
+        "blocked.css",
+        "glass.js",
+        "shared.js",
+        "chapters.js",
+        "style.css",
+        "icons/icon128.png",
+        "ui.js",
+        "panel.css",
+        "quran-index.json",
+        "fonts/UthmanicHafs1Ver18.woff2",
+        "fonts/hafs-nastaliq-0.10.woff",
+        "fonts/AmiriQuran-arabic.woff2"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
+}

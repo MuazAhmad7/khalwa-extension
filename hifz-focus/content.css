@@ -1,0 +1,235 @@
+/* Khalwa: what gets added to the quran.com page itself.
+   The floating dock has its own styles inside content.js.
+   Colors come from quran.com's current theme: content.js reads the page's
+   background and text color and sets the --hf-* values below to match. */
+
+:root {
+  --hf-ink-rgb: 0, 22, 61; /* page text color */
+  --hf-page-rgb: 255, 255, 255; /* page background */
+  --hf-green-rgb: 23, 135, 90; /* only ever means "memorized" */
+  --hf-lift: rgba(255, 255, 255, 0.6); /* fill of the ayahs you're working on */
+}
+
+/* ---------- Mushaf (Reading) layout: one shape per verse, drawn behind the words ---------- */
+
+.hf-page {
+  position: relative;
+  isolation: isolate;
+}
+
+.hf-shapes {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.hf-shape-done .hf-fill {
+  fill: rgba(var(--hf-green-rgb), 0.15);
+}
+
+.hf-shape-pick .hf-fill {
+  fill: rgba(var(--hf-ink-rgb), 0.08);
+}
+
+.hf-shape-current .hf-fill {
+  fill: none; /* outline only: the page shows through */
+}
+
+.hf-shape-current .hf-edge {
+  fill: none;
+  stroke: rgba(var(--hf-ink-rgb), 0.82);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hf-flag {
+  position: absolute;
+  z-index: 2;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgb(var(--hf-ink-rgb));
+  color: rgb(var(--hf-page-rgb));
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3), 0 0 0 2px rgb(var(--hf-page-rgb));
+  pointer-events: none;
+}
+
+/* When the sprint moves on, the old shapes fade out as the new ones fade in. */
+.hf-shapes.hf-in {
+  animation: hf-in 0.28s ease-out backwards;
+}
+
+.hf-flag.hf-in {
+  animation: hf-flag-in 0.3s cubic-bezier(0.3, 1.3, 0.4, 1) backwards;
+}
+
+.hf-shapes.hf-out,
+.hf-flag.hf-out {
+  animation: hf-out 0.22s ease-in forwards;
+}
+
+@keyframes hf-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes hf-flag-in {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+@keyframes hf-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.hf-flag svg {
+  width: 11px;
+  height: 11px;
+}
+
+html.hf-picking [data-word-location],
+html.hf-picking [data-verse-key][data-testid^="verse-"] {
+  cursor: pointer !important;
+}
+
+/* ---------- Verse by Verse layout: a small marker beside each ayah number ---------- */
+
+.hf-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: 10px;
+  font: 500 12px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+
+.hf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 0;
+  background: none;
+  font: inherit;
+  white-space: nowrap;
+  cursor: default;
+}
+
+button.hf-chip {
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, opacity 0.16s ease, transform 0.14s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+button.hf-chip:active {
+  transform: scale(0.96);
+}
+
+.hf-mark > * {
+  animation: hf-chip-in 0.24s ease-out backwards;
+}
+
+@keyframes hf-chip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+.hf-chip svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+
+.hf-chip-done {
+  background: rgba(var(--hf-green-rgb), 0.15);
+  color: rgb(var(--hf-green-rgb));
+}
+
+button.hf-chip-done:hover {
+  background: rgba(var(--hf-green-rgb), 0.24);
+}
+
+.hf-chip-primary {
+  background: rgb(var(--hf-ink-rgb));
+  color: rgb(var(--hf-page-rgb));
+}
+
+.hf-chip-primary:hover {
+  opacity: 0.88;
+}
+
+.hf-chip-goal,
+.hf-chip-quiet {
+  background: rgba(var(--hf-ink-rgb), 0.07);
+  color: rgba(var(--hf-ink-rgb), 0.72);
+}
+
+button.hf-chip-quiet:hover {
+  background: rgba(var(--hf-ink-rgb), 0.13);
+  color: rgb(var(--hf-ink-rgb));
+}
+
+.hf-chip-known {
+  padding: 0 2px;
+  color: rgb(var(--hf-green-rgb));
+}
+
+.hf-chip:focus-visible {
+  outline: 2px solid rgb(var(--hf-ink-rgb));
+  outline-offset: 2px;
+}
+
+.hf-hover {
+  display: inline-flex;
+  gap: 6px;
+  opacity: 0;
+  animation: none;
+  transition: opacity 0.18s ease;
+}
+
+[data-verse-key]:hover .hf-hover,
+.hf-hover:focus-within {
+  opacity: 1;
+}
+
+[data-verse-key][data-testid^="verse-"] {
+  transition: box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+[data-hf-row="done"] {
+  box-shadow: inset 3px 0 0 rgb(var(--hf-green-rgb));
+}
+
+[data-hf-row="current"] {
+  box-shadow: inset 3px 0 0 rgb(var(--hf-ink-rgb));
+  background: rgba(var(--hf-ink-rgb), 0.035);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hf-shapes,
+  .hf-flag,
+  .hf-mark > *,
+  button.hf-chip,
+  .hf-hover,
+  [data-verse-key][data-testid^="verse-"] {
+    animation: none !important;
+    transition: none !important;
+  }
+}

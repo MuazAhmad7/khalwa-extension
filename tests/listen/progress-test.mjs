@@ -1,0 +1,33 @@
+// The first wait for the listening model, as HFListen.progress tells it (hifz-focus/listen/client.js).
+// Usage: node tests/listen/progress-test.mjs
+import fs from "fs"; import path from "path"; import vm from "vm"; import { fileURLToPath } from "url";
+const here = path.dirname(fileURLToPath(import.meta.url));
+const scope = { performance }; scope.globalThis = scope;
+vm.runInNewContext(fs.readFileSync(path.join(here, "../../hifz-focus/listen/client.js"), "utf8"), scope);
+let failures = 0;
+const check = (name, ok, note = "") => { if (!ok) failures++; console.log(`${ok ? "PASS" : "FAIL"}  ${name}${note ? `  — ${note}` : ""}`); };
+const MB = 1048576;
+let t = 0;
+const take = scope.HFListen.progress(() => t);
+const down = (ms, mb, total = 55) => { t = ms; return take({ type: "status", stage: "download", done: mb * MB, total: total * MB }); };
+check("it begins by connecting", take({ type: "status", stage: "sdk" }).phase === "connecting");
+let g = down(0, 0);
+check("a download has a phase and a percent, and no time left yet", g.phase === "downloading" && g.percent === 0 && g.left === null);
+g = down(1000, 1);
+check("a second in, the time left is still not guessed", g.left === null);
+g = down(5000, 5);
+check("at 1 MB a second with 50 MB to go, about 50 seconds are left", g.percent === 9 && g.left === 50, `${g.percent}%, ${g.left} s`);
+for (let s = 6; s <= 20; s++) g = down(s * 1000, 5 + (s - 5) * 2);
+check("when it speeds up to 2 MB a second, the last few seconds count", g.left === 10, `${g.percent}%, ${g.left} s`);
+for (let s = 21; s <= 40; s++) g = down(s * 1000, 35);
+check("when nothing arrives, no time is promised", g.phase === "downloading" && g.left === null, JSON.stringify(g));
+g = down(41000, 55);
+check("the last byte moves it on to opening, not to done", g.phase === "opening" && g.percent === 100 && g.left === null);
+check("it stays opening until the model is ready", take({ type: "status", stage: "model" }).phase === "opening" && take({ type: "status", stage: "ready" }).phase === "ready");
+const again = scope.HFListen.progress(() => t);
+check("a model already here is never called a download", again({ type: "status", stage: "download", done: 55 * MB, total: 55 * MB }).phase === "opening");
+const odd = scope.HFListen.progress(() => t);
+check("odd numbers stay within the download", odd({ type: "status", stage: "download", done: 60 * MB, total: 55 * MB }).percent === 100 && odd({ type: "status", stage: "download", done: 0, total: 0 }).percent === 100);
+check("other messages change nothing", odd({ type: "heard" }).percent === 100);
+console.log(failures ? `\n${failures} FAILED` : "\nALL PASSED");
+process.exit(failures ? 1 : 0);

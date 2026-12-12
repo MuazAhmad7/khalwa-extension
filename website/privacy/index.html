@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khalwa: privacy</title>
+<meta name="description" content="What Khalwa keeps, what it sends, and what it never does.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#08090c" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../icon.png">
+<link rel="stylesheet" href="../site.css">
+<style>
+body { background: radial-gradient(900px 520px at 88% -120px, rgb(214 174 98 / .16), rgb(214 174 98 / 0) 70%) no-repeat; }
+.page { max-width: 680px; margin: 0 auto; padding: 34px 24px 110px; }
+.page .home { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; }
+.page h1 { display: block; position: static; inset: auto; width: auto; max-width: none; transform: none; animation: none; opacity: 1; margin: 74px 0 10px; font-size: 40px; line-height: 1.12; letter-spacing: -.02em; font-weight: 600; text-align: left; }
+.page h2 { margin: 46px 0 8px; font-size: 20px; line-height: 1.3; font-weight: 600; }
+.page p, .page li { font-size: 17px; line-height: 1.6; color: rgb(var(--ink) / .8); }
+.page p { margin: 0 0 12px; }
+.page ul { margin: 0; padding-left: 20px; }
+.page li { margin: 0 0 8px; }
+.page b { font-weight: 600; color: rgb(var(--ink)); }
+.page p a, .page li a { text-decoration: underline; text-decoration-color: rgb(var(--ink) / .3); text-underline-offset: 3px; }
+@media (max-width: 700px) { .page h1 { margin-top: 48px; font-size: 32px; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <a class="home" href="../">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="37.96 9.16" transform="rotate(-10 12 12)"/><circle cx="17.3" cy="6.7" r="1.6" fill="currentColor"/></svg>
+    Khalwa</a>
+
+  <h1>Privacy</h1>
+  <p>Khalwa has no account, no ads and no tracking of its own. What you memorize stays in your browser, and your recitation is heard on your own computer.</p>
+  <p>Last changed December 12, 2026.</p>
+
+  <h2>What stays in your browser</h2>
+  <ul>
+    <li>The surahs you’re memorizing, your progress, sessions and streak.</li>
+    <li>Your settings and your list of blocked sites.</li>
+    <li>The words that were heard differently when you recited, until you recite them again or remove Khalwa.</li>
+    <li>Surah text and translations, so they load faster next time.</li>
+  </ul>
+  <p>Nobody else receives this, the maker of Khalwa included. Removing the extension deletes it. The listening model is kept as this website’s data: clearing that in Chrome removes it.</p>
+
+  <h2>The sites you visit</h2>
+  <p>During a session, Khalwa compares the address of each page with your list of blocked sites. It looks at a page’s Arabic text to see whether it is the Quran, so that its bar can come up there. With captions on, it also notices when a video or a sound is playing on a page. All of this happens inside your browser. The sites you visit, and what is on them, are never saved or sent anywhere.</p>
+
+  <h2>Your microphone, and the sound of videos</h2>
+  <p>The microphone is used only after you press the microphone button, on quran.com or on another page of the Quran, until you turn it off. The sound of a video or an audio player is used only when you’ve turned captions on.</p>
+  <p>The listening model, TajweedFormer by Quran Lab, runs on your computer in a page that Khalwa opens in the background. The sound is thrown away once it’s been heard, unless you choose to share your recitations as described below. The sound of videos is never shared.</p>
+
+  <h2>Sharing recitations with Quran Lab</h2>
+  <p>After you’ve recited a few times, Quran Lab may ask whether you’d like to share recordings of your recitation to improve its free models. It’s your choice, and nothing is shared before you say yes.</p>
+  <p>If you do, the sound of your later recitations goes straight to Quran Lab, with the model version, your type of device, its system version and the day, under a random code. No name, contacts or location go with it, and the maker of Khalwa can’t hear or see the recordings. You can stop, or delete what you shared, under Sharing recordings in Khalwa’s settings. Quran Lab explains more in <a href="https://sdk.quranlab.ai/privacy">its own privacy page</a>.</p>
+
+  <h2>What is sent over the internet</h2>
+  <ul>
+    <li><b>Quran Lab</b> sends the listening model to your browser, once. Its software reports anonymous daily totals, such as minutes of use, the kind of device, errors, how many ayahs of each surah were recited, and how many words were marked. Never sound, text or names.</li>
+    <li><b>quran.com</b> is asked for the text and translation of a surah, by its number.</li>
+    <li><b>Google Fonts</b> provides the typeface for the ayahs on the blocked page and on this website.</li>
+    <li><b>Railway</b> hosts this website and the listening page, and <b>Cloudflare</b> carries their traffic to you.</li>
+  </ul>
+  <p>Like any website you open, these services see your IP address when your browser contacts them.</p>
+
+  <h2>What never happens</h2>
+  <p>Your information is never sold, never used for advertising or credit decisions, and never passed on for anything that isn’t part of how Khalwa works. The use of information received from Google APIs will adhere to the <a href="https://developer.chrome.com/docs/webstore/program-policies/user-data-faq">Chrome Web Store User Data Policy</a>, including the Limited Use requirements.</p>
+
+  <h2>Changes and questions</h2>
+  <p>If this page changes, the date at the top changes with it. For questions, use the contact address on Khalwa’s page in the Chrome Web Store.</p>
+  <p>Khalwa is an independent project. It isn’t made by quran.com or Quran Lab.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,1753 @@
+/* Khalwa: the popup and the settings page (the blocked page has blocked.css).
+
+   One plain surface, separated by space and hairlines. Paper and ink are
+   quran.com's own colors (shared.js sets --paper and --ink from the theme the
+   page saved); everything else is ink at a lower strength. Green only ever
+   means "memorized". Glass is used only where something sits behind it. */
+
+:root {
+  --paper: 255, 255, 255;
+  --ink: 0, 22, 61;
+  --green: 23, 135, 90;
+  --red: 196, 43, 28;
+  --shade: 0, 22, 61;
+  --rim: 0.8;
+  --tint: 0.34;
+  --lift: 0.12;
+  /* Glass pieces: how white a card and a raised button are, how bright the lit rim, how deep the shadows. */
+  --card-hi: 0.9;
+  --card-lo: 0.5;
+  --glow: 0.95; /* soft light across the popup's paper */
+  --bub-hi: 0.96;
+  --bub-lo: 0.62;
+  --rim-a: 0.98;
+  --shade-a: 1;
+  /* Text on a solid white button. */
+  --on-white: var(--ink);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: 31, 33, 37;
+    --ink: 231, 233, 234;
+    --green: 60, 207, 145;
+    --red: 255, 118, 110;
+  }
+}
+
+:root.dark {
+  --rim: 0.17;
+  --tint: 0.4;
+  --lift: 0.45;
+  --card-hi: 0.16;
+  --card-lo: 0.07;
+  --glow: 0.06;
+  --bub-hi: 0.2;
+  --bub-lo: 0.1;
+  --rim-a: 0.34;
+  --shade-a: 1.7;
+  --on-white: var(--paper);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: rgb(var(--paper));
+  color: rgb(var(--ink));
+  font: 15px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Helvetica Neue", sans-serif;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, opacity 0.16s ease, filter 0.16s ease, transform 0.14s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+svg {
+  display: block;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid rgb(var(--ink));
+  outline-offset: 2px;
+}
+
+.num,
+.count {
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: rgba(var(--ink), 0.62);
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- Shared parts ---------- */
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+}
+
+.brand svg {
+  width: 20px;
+  height: 20px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+  background: rgba(var(--ink), 0.06);
+}
+
+.btn:hover:not(:disabled) {
+  background: rgba(var(--ink), 0.1);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.btn.primary {
+  background: rgb(var(--ink));
+  color: rgb(var(--paper));
+}
+
+.btn.primary:hover:not(:disabled) {
+  background: rgba(var(--ink), 0.86);
+}
+
+.btn.wide {
+  width: 100%;
+}
+
+.btn.small {
+  height: 34px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+.btn.red {
+  color: rgb(var(--red));
+}
+
+/* Quiet text button. */
+.tx {
+  color: rgba(var(--ink), 0.62);
+  font-size: 14px;
+  border-radius: 6px;
+}
+
+.tx:hover {
+  color: rgb(var(--ink));
+}
+
+.tx:active {
+  opacity: 0.6;
+}
+
+/* Bare icon button. */
+.ic {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: rgba(var(--ink), 0.62);
+}
+
+.ic:hover {
+  background: rgba(var(--ink), 0.07);
+  color: rgb(var(--ink));
+}
+
+.ic:active,
+.step button:active:not(:disabled) {
+  transform: scale(0.88);
+}
+
+.ic svg {
+  width: 18px;
+  height: 18px;
+}
+
+.segs {
+  display: flex;
+  gap: 4px;
+}
+
+.segs i {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(var(--ink), 0.12);
+  transition: background-color 0.35s ease;
+}
+
+.segs i.on {
+  background: rgb(var(--green));
+}
+
+.line {
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(var(--ink), 0.12);
+  overflow: hidden;
+}
+
+.line i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: rgb(var(--green));
+  transition: width 0.5s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  border-radius: 999px;
+  background: rgba(var(--ink), 0.06);
+  padding: 0 3px;
+}
+
+.step button {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.step button:hover {
+  background: rgba(var(--ink), 0.09);
+}
+
+.step span {
+  min-width: 64px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* iOS-style switch. */
+.sw {
+  flex: none;
+  position: relative;
+  width: 42px;
+  height: 26px;
+}
+
+.sw input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.sw input:disabled {
+  cursor: default;
+}
+
+.sw i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: rgba(var(--ink), 0.16);
+  transition: background 0.18s;
+}
+
+.sw i::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.18s;
+}
+
+.sw input:checked + i {
+  background: rgb(var(--green));
+}
+
+.sw input:checked + i::after {
+  transform: translateX(16px);
+}
+
+.sw input:disabled + i {
+  opacity: 0.5;
+}
+
+.sw input:focus-visible + i {
+  outline: 2px solid rgb(var(--ink));
+  outline-offset: 2px;
+}
+
+/* Rows separated by hairlines. */
+.rows {
+  border-top: 0.5px solid rgba(var(--ink), 0.16);
+}
+
+.rowi {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 0;
+  border-bottom: 0.5px solid rgba(var(--ink), 0.16);
+}
+
+.rowi b {
+  font-weight: 400;
+  display: block;
+}
+
+.rowi small {
+  display: block;
+  font-size: 12.5px;
+  color: rgba(var(--ink), 0.62);
+}
+
+.rowi .val {
+  color: rgba(var(--ink), 0.62);
+  font-variant-numeric: tabular-nums;
+}
+
+button.rowi {
+  width: 100%;
+  text-align: left;
+}
+
+.rowi input[type="number"],
+.rowi select {
+  border: 0;
+  background: rgba(var(--ink), 0.06);
+  border-radius: 8px;
+  height: 34px;
+  padding: 0 10px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.rowi input[type="number"] {
+  width: 76px;
+}
+
+.rowi input[type="number"],
+.rowi select,
+.page textarea {
+  transition: background-color 0.16s ease, opacity 0.2s ease;
+}
+
+.rowi input[type="number"]:focus,
+.rowi select:focus {
+  background: rgba(var(--ink), 0.1);
+}
+
+button.rowi:active .val {
+  opacity: 0.5;
+}
+
+.rowi select {
+  max-width: 190px;
+  text-align: left;
+}
+
+.note {
+  margin: 0;
+  font-size: 13.5px;
+  color: rgba(var(--ink), 0.62);
+}
+
+.note strong {
+  font-weight: 600;
+  color: rgb(var(--ink));
+}
+
+.note.bad {
+  color: rgb(var(--red));
+}
+
+/* Clear glass, for things that float over something. */
+.glass {
+  background: linear-gradient(180deg, rgba(var(--paper), var(--tint)), rgba(var(--paper), calc(var(--tint) - 0.2)));
+  -webkit-backdrop-filter: blur(14px) saturate(190%);
+  backdrop-filter: blur(14px) saturate(190%);
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, var(--rim)),
+    inset 0 1px 0 rgba(255, 255, 255, var(--rim)),
+    inset 0 -10px 16px -12px rgba(255, 255, 255, var(--rim)),
+    0 0 0 0.5px rgba(var(--ink), 0.12),
+    0 24px 60px rgba(0, 0, 0, var(--lift)),
+    0 2px 6px rgba(0, 0, 0, calc(var(--lift) * 0.5));
+}
+
+/* ---------- Popup ---------- */
+
+body.popup {
+  width: 356px;
+}
+
+.popup #app {
+  padding: 14px 20px 20px;
+}
+
+.p-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  margin: 0 -6px 20px 0;
+}
+
+.streak {
+  font-size: 13px;
+  color: rgba(var(--ink), 0.62);
+  font-variant-numeric: tabular-nums;
+}
+
+.p-title {
+  margin: 0;
+  font: 600 30px/1.1 ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+  letter-spacing: -0.01em;
+}
+
+.p-head {
+  margin: 0 0 6px;
+  font: 600 20px/1.2 -apple-system, "SF Pro Display", system-ui, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+.p-head + .rows {
+  margin-bottom: 22px;
+}
+
+.sub {
+  margin: 4px 0 14px;
+  color: rgba(var(--ink), 0.62);
+  font-variant-numeric: tabular-nums;
+}
+
+.p-body {
+  margin-top: 26px;
+  display: grid;
+  gap: 14px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lbl {
+  font-weight: 600;
+}
+
+.sub2 {
+  margin: 1px 0 0;
+  font-size: 13px;
+  color: rgba(var(--ink), 0.62);
+  font-variant-numeric: tabular-nums;
+}
+
+.count {
+  font-size: 13px;
+  color: rgba(var(--ink), 0.62);
+}
+
+.links {
+  margin-top: -2px;
+}
+
+/* The quiet actions at the foot of a card. */
+.acts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  /* Clear of the card's rim, where the glass is at its clearest. */
+  margin: 0 -2px 4px;
+}
+
+.acts .tx {
+  font-size: 13px;
+  color: rgba(var(--ink), 0.62);
+}
+
+.acts .tx:hover {
+  color: rgb(var(--ink));
+}
+
+.acts:has(> :only-child) {
+  justify-content: center;
+}
+
+.card > .foot {
+  margin-bottom: 4px;
+  text-align: center;
+}
+
+/* The main screen's first piece: the surah with the settings button beside it. */
+.tile.head.main .p-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tile.head.main > .row:first-child {
+  align-items: flex-start;
+  margin-right: -6px;
+}
+
+.row.sub {
+  margin: 6px 0 14px;
+}
+
+.foot {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(var(--ink), 0.62);
+}
+
+.done {
+  margin: 0;
+}
+
+.confirm {
+  display: grid;
+  gap: 10px;
+}
+
+.confirm .row {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+/* ---------- Settings page ---------- */
+
+body.page {
+  min-height: 100vh;
+}
+
+.page .wrap {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 44px 24px 80px;
+}
+
+.page h1 {
+  margin: 28px 0 0;
+  font: 600 34px/1.1 -apple-system, "SF Pro Display", system-ui, sans-serif;
+  letter-spacing: -0.022em;
+}
+
+.page h2 {
+  margin: 40px 0 4px;
+  font: 600 20px/1.2 -apple-system, "SF Pro Display", system-ui, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+.page .hint {
+  margin: 0 0 12px;
+  color: rgba(var(--ink), 0.62);
+  font-size: 14px;
+}
+
+.page code {
+  font: inherit;
+  color: rgb(var(--ink));
+}
+
+.page textarea {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(var(--ink), 0.05);
+  padding: 12px 14px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.page textarea:disabled {
+  opacity: 0.55;
+}
+
+.page .actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.saved {
+  font-size: 14px;
+  color: rgba(var(--ink), 0.62);
+  transition: opacity 0.25s ease;
+}
+
+.saved:empty {
+  opacity: 0;
+}
+
+.lock-banner {
+  margin: 18px 0 0;
+  color: rgba(var(--ink), 0.62);
+}
+
+/* ---------- Glass beads (popup) ----------
+   One glass bead per ayah on a track that fills with green. --d is the bead size, set by
+   ui.js; glass.js gives each bead a refraction map, so the track swells and bends inside it. */
+.strand {
+  --d: 132px;
+  --f: 0;
+  --rim-a: 0.98;
+  --shade-a: 1;
+  position: relative;
+  height: var(--d);
+  display: flex;
+  justify-content: center;
+}
+
+:root.dark .strand {
+  --rim-a: 0.34;
+  --shade-a: 1.7;
+}
+
+.track {
+  position: absolute;
+  left: calc(var(--d) * -0.24);
+  right: calc(var(--d) * -0.24);
+  top: 50%;
+  height: calc(var(--d) * 0.29);
+  translate: 0 -50%;
+  border-radius: 999px;
+  background: rgba(var(--ink), 0.1);
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: 0 999px 999px 0;
+  background: rgb(var(--green));
+}
+
+.beads {
+  position: relative;
+  display: flex;
+  gap: calc(var(--d) * 0.29);
+}
+
+.bead {
+  position: relative;
+  flex: none;
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 700 calc(var(--d) * 0.38) / 1 -apple-system, "SF Pro Display", system-ui, sans-serif;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  box-shadow:
+    inset 0 0 0 0.5px rgba(var(--shade), 0.1),
+    inset 0 calc(var(--d) * -0.09) calc(var(--d) * 0.15) calc(var(--d) * -0.1) rgba(var(--shade), calc(0.3 * var(--shade-a))),
+    inset 0 calc(var(--d) * 0.08) calc(var(--d) * 0.12) calc(var(--d) * -0.1) rgba(255, 255, 255, calc(0.5 * var(--rim-a))),
+    0 1px 2px rgba(var(--shade), calc(0.2 * var(--shade-a))),
+    0 calc(var(--d) * 0.17) calc(var(--d) * 0.33) calc(var(--d) * -0.14) rgba(var(--shade), calc(0.55 * var(--shade-a)));
+}
+
+/* The lit rim: brightest at the top left and the bottom right. */
+.bead::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, var(--rim-a)) 0%,
+    rgba(255, 255, 255, calc(0.22 * var(--rim-a))) 32%,
+    rgba(255, 255, 255, calc(0.12 * var(--rim-a))) 62%,
+    rgba(255, 255, 255, calc(0.85 * var(--rim-a))) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.bead b {
+  font-weight: inherit;
+}
+
+.bead.todo b {
+  color: rgba(var(--ink), 0.3);
+}
+
+.bead b.long {
+  font-size: calc(var(--d) * 0.27);
+  letter-spacing: -0.03em;
+}
+
+.bead svg {
+  width: calc(var(--d) * 0.32);
+  height: calc(var(--d) * 0.32);
+}
+
+.bead.done svg {
+  color: rgb(var(--paper));
+}
+
+.strand.tiny .bead.todo b {
+  display: none;
+}
+
+/* Long sprints, a goal, or a countdown: one bead that slides along the track. */
+.strand.slider {
+  width: min(86vw, 560px);
+}
+
+.slider .track {
+  left: 0;
+  right: 0;
+}
+
+/* The fill stops just inside the bead, so the number sits on clear glass. */
+.slider .fill {
+  width: calc(var(--f) * (100% - var(--d)) + var(--d) * 0.05);
+  border-radius: 0;
+  transition: width 1s linear;
+}
+
+.slider.full .fill {
+  width: 100%;
+}
+
+.slider.time .fill {
+  background: rgb(var(--ink));
+}
+
+.thumb {
+  position: absolute;
+  top: 0;
+  left: calc(var(--f) * (100% - var(--d)));
+  transition: left 1s linear;
+}
+
+/* Motion: the beads drop onto the track one by one. */
+@media (prefers-reduced-motion: no-preference) {
+  .bead {
+    animation: bead 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+  }
+}
+
+@keyframes bead {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.86);
+  }
+}
+
+/* ---------- Bubbly glass ----------
+   Buttons are raised, rounded and lit from above; the popup's cards and the grouped
+   rows in settings are panes of glass with a bright rim and a soft shadow. */
+
+/* Buttons are plain: a quiet translucent capsule, and for the one main action a solid
+   white capsule with a soft shadow. No gradients, no gloss. */
+.btn {
+  background: rgba(255, 255, 255, var(--bub-lo));
+  box-shadow:
+    0 0 0 0.5px rgba(var(--shade), 0.12),
+    0 1px 2px rgba(var(--shade), calc(0.08 * var(--shade-a)));
+}
+
+.btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, var(--bub-hi));
+}
+
+.btn.primary {
+  background: #fff;
+  color: rgb(var(--on-white));
+  box-shadow:
+    0 0 0 0.5px rgba(var(--shade), 0.1),
+    0 1px 2px rgba(var(--shade), calc(0.1 * var(--shade-a))),
+    0 8px 20px -8px rgba(var(--shade), calc(0.3 * var(--shade-a)));
+}
+
+.btn.primary:hover:not(:disabled) {
+  background: #fff;
+  box-shadow:
+    0 0 0 0.5px rgba(var(--shade), 0.1),
+    0 1px 2px rgba(var(--shade), calc(0.1 * var(--shade-a))),
+    0 10px 24px -8px rgba(var(--shade), calc(0.38 * var(--shade-a)));
+}
+
+.btn.primary svg {
+  color: rgb(var(--green));
+}
+
+.ic {
+  background: linear-gradient(180deg, rgba(255, 255, 255, var(--bub-hi)), rgba(255, 255, 255, var(--bub-lo)));
+  box-shadow:
+    inset 0 0 0 0.5px rgba(var(--shade), 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, calc(0.9 * var(--rim-a))),
+    0 1px 2px rgba(var(--shade), calc(0.2 * var(--shade-a))),
+    0 7px 12px -9px rgba(var(--shade), calc(0.55 * var(--shade-a)));
+}
+
+.ic:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, var(--bub-hi)), rgba(255, 255, 255, var(--bub-lo)));
+}
+
+/* The stepper: a groove with two raised beads in it. */
+.step {
+  height: 40px;
+  padding: 0 4px;
+  background: rgba(var(--ink), 0.07);
+  box-shadow:
+    inset 0 1px 2.5px rgba(var(--shade), calc(0.22 * var(--shade-a))),
+    inset 0 -1px 0 rgba(255, 255, 255, calc(0.55 * var(--rim-a)));
+}
+
+.step button {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, var(--bub-hi)), rgba(255, 255, 255, var(--bub-lo)));
+  box-shadow:
+    inset 0 0 0 0.5px rgba(var(--shade), 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, calc(0.9 * var(--rim-a))),
+    0 1px 2px rgba(var(--shade), calc(0.28 * var(--shade-a))),
+    0 4px 7px -4px rgba(var(--shade), calc(0.4 * var(--shade-a)));
+}
+
+.step button:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, var(--bub-hi)), rgba(255, 255, 255, var(--bub-lo)));
+}
+
+.step button:disabled {
+  box-shadow: none;
+  background: none;
+}
+
+/* Goal progress: a rounded groove filled with green. */
+.line {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(var(--ink), 0.09);
+  box-shadow: inset 0 1px 2px rgba(var(--shade), calc(0.22 * var(--shade-a)));
+}
+
+.line i {
+  border-radius: 999px;
+  min-width: 7px;
+  transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 60%), rgb(var(--green));
+  box-shadow: inset 0 -1px 1px rgba(0, 0, 0, 0.15);
+}
+
+/* A pane of glass. */
+.card,
+.rows {
+  position: relative;
+  border: 0;
+  border-radius: 26px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, calc(var(--card-hi) * 0.6)), rgba(255, 255, 255, 0) 55%),
+    rgba(255, 255, 255, var(--card-lo));
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  box-shadow:
+    inset 0 0 0 0.5px rgba(var(--shade), 0.1),
+    inset 0 -14px 20px -16px rgba(var(--shade), calc(0.2 * var(--shade-a))),
+    inset 0 12px 16px -14px rgba(255, 255, 255, calc(0.7 * var(--rim-a))),
+    0 1px 2px rgba(var(--shade), calc(0.16 * var(--shade-a))),
+    0 20px 34px -20px rgba(var(--shade), calc(0.5 * var(--shade-a)));
+}
+
+.card::after,
+.rows::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, var(--rim-a)) 0%,
+    rgba(255, 255, 255, calc(0.22 * var(--rim-a))) 32%,
+    rgba(255, 255, 255, calc(0.12 * var(--rim-a))) 62%,
+    rgba(255, 255, 255, calc(0.85 * var(--rim-a))) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.card {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+}
+
+.rows {
+  border-radius: 22px;
+  padding: 2px 16px;
+}
+
+.rows .rowi:last-child {
+  border-bottom: 0;
+}
+
+.rowi input[type="number"],
+.rowi select {
+  border-radius: 999px;
+  padding: 0 14px;
+  background: rgba(var(--ink), 0.07);
+  box-shadow:
+    inset 0 1px 2.5px rgba(var(--shade), calc(0.2 * var(--shade-a))),
+    inset 0 -1px 0 rgba(255, 255, 255, calc(0.5 * var(--rim-a)));
+}
+
+.sw i {
+  box-shadow: inset 0 1px 2.5px rgba(var(--shade), calc(0.25 * var(--shade-a)));
+}
+
+.sw i::after {
+  background: linear-gradient(180deg, #fff, #ececec);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 3px 6px -2px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 #fff;
+}
+
+/* In the popup the paper is lit softly from the top, and the beads are small. */
+body.popup {
+  min-height: 100vh;
+  background:
+    radial-gradient(70% 260px at 12% -40px, rgba(255, 255, 255, var(--glow)), rgba(255, 255, 255, 0) 72%) no-repeat,
+    radial-gradient(60% 240px at 108% 46%, rgba(var(--shade), calc(0.07 * var(--shade-a))), rgba(var(--shade), 0) 72%) no-repeat,
+    radial-gradient(80% 260px at -10% 104%, rgba(var(--shade), calc(0.05 * var(--shade-a))), rgba(var(--shade), 0) 72%) no-repeat,
+    radial-gradient(55% 200px at 70% 30%, rgba(255, 255, 255, calc(var(--glow) * 0.7)), rgba(255, 255, 255, 0) 72%) no-repeat,
+    rgb(var(--paper));
+}
+
+.popup .p-body {
+  margin-top: 20px;
+  gap: 16px;
+}
+
+.popup .p-head {
+  margin-bottom: 10px;
+}
+
+.popup .strand {
+  width: fit-content;
+  margin: 2px auto;
+}
+
+.popup .strand.slider {
+  width: 100%;
+}
+
+.popup .strand .bead {
+  font-size: calc(var(--d) * 0.36);
+}
+
+.popup .links {
+  padding: 0 6px;
+}
+
+.popup .foot {
+  padding: 0 6px;
+}
+
+.page textarea {
+  border-radius: 20px;
+  padding: 14px 16px;
+  background: rgba(var(--ink), 0.055);
+  box-shadow:
+    inset 0 1px 3px rgba(var(--shade), calc(0.2 * var(--shade-a))),
+    inset 0 -1px 0 rgba(255, 255, 255, calc(0.5 * var(--rim-a)));
+}
+
+/* ---------- Tinted panes ----------
+   Every raised control is a pane of white-tinted glass with a bright rim: never solid
+   white, never the ink's own color. In the dark it is the same pane, thinner. */
+
+:root {
+  --pane: 0.42; /* how white a pane is */
+  --pane-hi: 0.6; /* and under the pointer */
+  --pane-rim: 0.92;
+  --pane-shade: 0.16;
+}
+
+:root.dark {
+  --pane: 0.13;
+  --pane-hi: 0.2;
+  --pane-rim: 0.3;
+  --pane-shade: 0.5;
+}
+
+.btn,
+.btn.primary,
+.ic,
+.step button:not(:disabled),
+.seg button[aria-pressed="true"] {
+  background: rgba(255, 255, 255, var(--pane));
+  color: rgb(var(--ink));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, var(--pane-rim)),
+    inset 0 1.5px 0 rgba(255, 255, 255, var(--pane-rim)),
+    0 1px 2px rgba(var(--shade), calc(0.1 * var(--shade-a))),
+    0 8px 18px -8px rgba(var(--shade), var(--pane-shade));
+}
+
+/* Under the pointer a pane swells a little, like a bubble, and the light on its rim moves
+   round: the shadow under it stays as it was. A wide button swells less, a small one more. */
+.btn,
+.ic,
+.step button {
+  transition: transform 0.36s cubic-bezier(0.3, 1.7, 0.45, 1), box-shadow 0.3s ease, background-color 0.2s ease, color 0.16s ease, opacity 0.16s ease;
+}
+
+.btn:hover:not(:disabled),
+.btn.primary:hover:not(:disabled),
+.ic:hover,
+.step button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, var(--pane-hi));
+  transform: scale(1.045);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, var(--pane-rim)),
+    inset 0 2.5px 1px rgba(255, 255, 255, var(--pane-rim)),
+    inset 0 -7px 9px -7px rgba(255, 255, 255, calc(var(--pane-rim) * 0.75)),
+    0 1px 2px rgba(var(--shade), calc(0.1 * var(--shade-a))),
+    0 8px 18px -8px rgba(var(--shade), var(--pane-shade));
+}
+
+.btn.wide:hover:not(:disabled) {
+  transform: scale(1.02);
+}
+
+.ic:hover,
+.step button:hover:not(:disabled) {
+  transform: scale(1.12);
+}
+
+.btn:active:not(:disabled),
+.ic:active,
+.step button:active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: 0.1s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:hover:not(:disabled),
+  .ic:hover,
+  .step button:hover:not(:disabled) {
+    transform: none;
+  }
+}
+
+.btn.primary {
+  height: 48px;
+  font-size: 16px;
+}
+
+.btn.red {
+  color: rgb(var(--red));
+}
+
+.ic {
+  color: rgba(var(--ink), 0.78);
+}
+
+/* − and +: two small panes side by side, no groove around them. */
+.step {
+  height: auto;
+  padding: 0;
+  gap: 6px;
+  background: none;
+  box-shadow: none;
+}
+
+.step button {
+  width: 34px;
+  height: 34px;
+  font-size: 19px;
+}
+
+.step button:disabled {
+  background: rgba(var(--ink), 0.04);
+  box-shadow: none;
+  opacity: 0.45;
+}
+
+.step span {
+  min-width: 56px;
+}
+
+/* A well: a recessed place in the glass for the thing you set. */
+.well {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: center;
+  padding: 12px 14px 13px 16px;
+  border-radius: 18px;
+  background: rgba(var(--ink), 0.055);
+  box-shadow:
+    inset 0 1px 2.5px rgba(var(--shade), calc(0.16 * var(--shade-a))),
+    inset 0 -1px 0 rgba(255, 255, 255, calc(0.45 * var(--rim-a)));
+}
+
+.well > * {
+  grid-column: 1;
+}
+
+.well > .step {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+}
+
+.wl,
+.ws {
+  font-size: 13px;
+  color: rgba(var(--ink), 0.66);
+  font-variant-numeric: tabular-nums;
+}
+
+.big {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: 1px 0 2px;
+  font: 600 27px/1.2 -apple-system, "SF Pro Display", system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.big > span {
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+
+/* A number you type in place: a dotted line under it says so. */
+.numin {
+  field-sizing: content;
+  min-width: 1.4ch;
+  max-width: 4.2ch;
+  margin: 0 1px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 1.5px dotted rgba(var(--ink), 0.5);
+  border-radius: 0;
+  background: none;
+  color: rgb(var(--ink));
+  font: inherit;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  outline: none;
+  cursor: text;
+}
+
+@supports not (field-sizing: content) {
+  .numin {
+    width: 3.2ch;
+  }
+}
+
+.numin:hover {
+  border-bottom-color: rgb(var(--ink));
+}
+
+.numin:focus {
+  border-bottom: 1.5px solid rgb(var(--ink));
+  border-radius: 5px 5px 0 0;
+  background: rgba(255, 255, 255, var(--pane));
+}
+
+/* A word with its meaning a hover away. */
+.term {
+  position: relative;
+  text-decoration: underline dotted rgba(var(--ink), 0.5) 1.5px;
+  text-underline-offset: 3px;
+  cursor: help;
+  outline: none;
+}
+
+.term::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: -6px;
+  top: calc(100% + 9px);
+  z-index: 5;
+  width: max-content;
+  max-width: 250px;
+  padding: 9px 12px 10px;
+  border-radius: 13px;
+  background: rgb(var(--paper));
+  color: rgb(var(--ink));
+  font: 400 13px/1.4 -apple-system, system-ui, sans-serif;
+  letter-spacing: 0;
+  box-shadow:
+    0 0 0 0.5px rgba(var(--shade), 0.16),
+    0 10px 28px -8px rgba(var(--shade), calc(0.38 * var(--shade-a)));
+  opacity: 0;
+  transform: translateY(-3px);
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.term:hover::after,
+.term:focus-visible::after {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.12s;
+}
+
+.card > .lbl {
+  margin: 0 2px -6px;
+  font-size: 15px;
+}
+
+/* One of a few: the picked one is a pane, the rest are plain words. */
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(var(--ink), 0.06);
+  box-shadow: inset 0 1px 2px rgba(var(--shade), calc(0.14 * var(--shade-a)));
+}
+
+.seg button {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(var(--ink), 0.66);
+}
+
+/* What you have memorized, along the line: drag its handle. */
+.row.sub label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.line {
+  position: relative;
+}
+
+.line.drag {
+  overflow: visible;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.line.drag::before {
+  content: "";
+  position: absolute;
+  inset: -12px -4px;
+}
+
+.knob {
+  position: absolute;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow:
+    inset 0 0 0 1px #fff,
+    0 0 0 0.5px rgba(var(--shade), 0.18),
+    0 2px 6px rgba(var(--shade), calc(0.3 * var(--shade-a)));
+  transition: left 1s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s ease;
+}
+
+.line.drag:hover .knob,
+.line.dragging .knob {
+  transform: scale(1.15);
+}
+
+.line.dragging i,
+.line.dragging .knob {
+  transition: none;
+}
+
+/* ---------- Motion for the popup and the settings page ----------
+   A screen settles in when it opens, and a piece that is new to a screen (motion.js
+   marks it "enter") fades up into place. Everything else changes where it is. */
+
+.view.enter,
+.page .wrap {
+  animation: view-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.p-body > .enter,
+.card > .enter,
+.rows > .enter,
+.view > .note.enter,
+.links > .enter,
+.p-top > .enter {
+  animation: piece-in 0.24s ease-out backwards;
+}
+
+@keyframes view-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes piece-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- The ayah lines (the memorized slider) ---------- */
+/* One line per ayah. Under the pointer they grow (ui.js scales and pushes them), so one
+   ayah is easy to click; a click sets what is memorized up to it. */
+.ticks {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 16px;
+  padding: 22px 0 2px; /* room above for the lines to grow into */
+  margin: -6px 0 0;
+  outline: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.ticks.drag {
+  cursor: pointer;
+}
+
+.ticks i {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 14px;
+  border-radius: 1.5px;
+  background: rgba(var(--ink), 0.2);
+  transform-origin: 50% 100%;
+  transition:
+    transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1),
+    background-color 0.3s ease var(--t, 0s);
+  will-change: transform;
+}
+
+.ticks i.o {
+  background: rgba(var(--ink), 0.1);
+}
+
+.ticks i.d {
+  background: rgb(var(--green));
+}
+
+.ticks i.a {
+  background: rgb(214, 148, 12);
+}
+
+.ticks i.r {
+  background: rgb(var(--red));
+}
+
+/* Before the screen has opened they are all still to color in. */
+.ticks.empty i {
+  background: rgba(var(--ink), 0.2);
+}
+
+.ticks:focus-visible {
+  box-shadow: 0 2px 0 rgba(var(--ink), 0.5);
+}
+
+/* Many ayahs: no gaps, the lines touch. */
+.ticks[data-ticks]:has(i:nth-child(121)),
+.ticks.mini:has(i:nth-child(121)) {
+  gap: 0.5px;
+}
+
+.ticks[data-ticks]:has(i:nth-child(200)),
+.ticks.mini:has(i:nth-child(200)) {
+  gap: 0;
+}
+
+/* The ayah's number, under the line the pointer is on. */
+.ticks .tip {
+  position: absolute;
+  top: calc(100% + 5px);
+  z-index: 2;
+  transform: translate(-50%, -4px);
+  padding: 3px 8px 4px;
+  border-radius: 9px;
+  font: 600 11.5px/1.2 -apple-system, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: rgb(var(--paper));
+  background: rgba(var(--ink), 0.86);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.14s ease,
+    transform 0.14s ease,
+    left 0.1s ease;
+}
+
+.ticks .tip.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.ticks.mini {
+  height: 9px;
+  padding: 0;
+  margin: 8px 0 4px;
+  gap: 1px;
+}
+
+.ticks.mini i {
+  height: 9px;
+  border-radius: 1px;
+}
+
+/* The surah's name opens the surah list. */
+.p-title .pick {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  border-radius: 12px;
+}
+
+.p-title .pick svg {
+  width: 17px;
+  height: 17px;
+  opacity: 0.55;
+  transition: transform 0.25s cubic-bezier(0.2, 1.1, 0.3, 1);
+}
+
+.p-title .pick[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.p-title .pick:hover svg {
+  opacity: 1;
+}
+
+.p-title .pick:focus-visible {
+  box-shadow: 0 0 0 2px rgba(var(--ink), 0.5);
+}
+
+/* ---------- The surah list ---------- */
+.surahs {
+  text-align: left;
+}
+
+.surahs > .row {
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.surahs .find {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(var(--ink), 0.07);
+  box-shadow: inset 0 1px 2px rgba(var(--shade), calc(0.14 * var(--shade-a)));
+  color: rgba(var(--ink), 0.62);
+}
+
+.surahs .find svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+.surahs .find input {
+  all: unset;
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  color: rgb(var(--ink));
+}
+
+.surahs .find input::placeholder {
+  color: rgba(var(--ink), 0.5);
+}
+
+.surahs .find input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.surahs .find:focus-within {
+  box-shadow:
+    inset 0 1px 2px rgba(var(--shade), calc(0.14 * var(--shade-a))),
+    0 0 0 2px rgba(var(--ink), 0.3);
+}
+
+.surahs .here {
+  padding: 12px 14px 8px;
+  margin-bottom: 14px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, var(--card-lo));
+  box-shadow:
+    inset 0 0 0 0.5px rgba(var(--shade), 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, calc(0.6 * var(--rim-a)));
+}
+
+.surahs .here > .row b {
+  font-size: 15.5px;
+  letter-spacing: -0.01em;
+}
+
+.surahs small {
+  display: block;
+  font-size: 12.5px;
+  color: rgba(var(--ink), 0.62);
+}
+
+.surahs small.more {
+  padding: 6px 0 4px;
+}
+
+.surahs .pc {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.surahs .mk,
+.surahs .srow {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  cursor: pointer;
+}
+
+.surahs .mk {
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  font-size: 13px;
+}
+
+.surahs .mk + .mk {
+  box-shadow: 0 -1px 0 rgba(var(--ink), 0.08);
+}
+
+.surahs .mk i {
+  font: 650 11.5px/28px -apple-system, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  min-width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  color: #fff;
+  background: rgb(214, 148, 12);
+}
+
+.surahs .mk i.r {
+  background: rgb(var(--red));
+}
+
+.surahs .mk b {
+  font: 400 21px/30px "Amiri Quran", "Amiri", "Geeza Pro", "Noto Naskh Arabic", serif;
+  direction: rtl;
+}
+
+.surahs .mk:hover span,
+.surahs .mk:focus-visible span {
+  text-decoration: underline;
+}
+
+.surahs .p-head {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: rgba(var(--ink), 0.62);
+  margin: 0 0 2px;
+}
+
+.surahs .slist {
+  max-height: 318px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  margin: 0 -8px -6px;
+  padding: 0 8px;
+}
+
+.surahs .srow {
+  display: grid;
+  grid-template-columns: 30px 1fr auto 46px;
+  align-items: baseline;
+  column-gap: 8px;
+  padding: 9px 0 7px;
+  font-size: 14.5px;
+  border-radius: 10px;
+}
+
+.surahs .srow[hidden] {
+  display: none;
+}
+
+.surahs .srow .no,
+.surahs .srow .ay {
+  color: rgba(var(--ink), 0.58);
+  font-variant-numeric: tabular-nums;
+}
+
+.surahs .srow .ay {
+  font-size: 12.5px;
+}
+
+.surahs .srow .pc {
+  text-align: right;
+  font-size: 13px;
+}
+
+.surahs .srow .dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 7px;
+  border-radius: 50%;
+  background: rgb(var(--red));
+  vertical-align: middle;
+}
+
+.surahs .srow > u {
+  grid-column: 2 / -1;
+  height: 3px;
+  margin-top: 6px;
+  border-radius: 2px;
+  background: rgba(var(--ink), 0.1);
+  text-decoration: none;
+  overflow: hidden;
+}
+
+.surahs .srow > u > u {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: rgb(var(--green));
+}
+
+.surahs .srow:hover .nm,
+.surahs .srow:focus-visible .nm,
+.surahs .srow.cur .nm {
+  font-weight: 600;
+}
+
+/* In the popup the list takes the screen; in the panel it stands beside (panel.css). */
+.view.listing > :not(.surahs) {
+  display: none;
+}
+
+/* A setting whose choices take a row of their own. */
+.rowi.tall {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+.rowi.tall .seg {
+  flex: 1 1 100%;
+  display: flex;
+}
+
+.rowi.tall .seg button {
+  flex: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticks i,
+  .ticks .tip,
+  .p-title .pick svg {
+    transition: none;
+  }
+}

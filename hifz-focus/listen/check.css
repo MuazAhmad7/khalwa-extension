@@ -1,0 +1,38 @@
+:root {
+  --page: #fff; --ink: #14161a; --soft: #5d626b; --line: rgba(20, 22, 26, 0.1); --fill: rgba(20, 22, 26, 0.06);
+  --good: #2f9e5b; --bad: #d1483f; --busy: #c79a2b;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --page: #111214; --ink: #ecedee; --soft: #9a9fa8; --line: rgba(255, 255, 255, 0.12); --fill: rgba(255, 255, 255, 0.08); }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+main { max-width: 520px; margin: 0 auto; padding: 72px 24px 48px; }
+h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
+.lede { margin: 6px 0 28px; color: var(--soft); }
+
+ol { list-style: none; margin: 0 0 28px; padding: 0; border-top: 1px solid var(--line); }
+li { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+li > i { flex: none; width: 9px; height: 9px; margin-top: 7px; border-radius: 50%; background: var(--line); transition: background 0.3s ease; }
+li[data-state="busy"] > i { background: var(--busy); animation: breathe 1.4s ease-in-out infinite; }
+li[data-state="ok"] > i { background: var(--good); }
+li[data-state="fail"] > i { background: var(--bad); }
+li b { display: block; font-weight: 500; }
+li span { display: block; color: var(--soft); font-size: 13.5px; overflow-wrap: anywhere; }
+@keyframes breathe { 50% { opacity: 0.35; } }
+
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+button { font: inherit; font-weight: 500; padding: 8px 16px; border: 0; border-radius: 999px; background: var(--fill); color: var(--ink);
+  cursor: pointer; transition: opacity 0.2s ease, transform 0.2s ease; }
+button:active { transform: scale(0.97); }
+button:disabled { opacity: 0.4; cursor: default; }
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+button.primary { background: var(--ink); color: var(--page); }
+button.quiet { background: none; color: var(--soft); margin-left: auto; padding-inline: 8px; }
+
+pre { margin: 28px 0 0; padding: 14px 16px; border-radius: 14px; background: var(--fill); color: var(--soft);
+  font: 12.5px/1.6 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; direction: ltr; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

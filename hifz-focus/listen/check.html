@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Khalwa listening check</title>
+    <link rel="stylesheet" href="check.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Listening check</h1>
+      <p class="lede">Checks that Khalwa can run the listening model on this computer.</p>
+
+      <ol id="steps">
+        <li data-step="page"><i></i><div><b>Listening page</b><span>Not checked yet</span></div></li>
+        <li data-step="model"><i></i><div><b>Model</b><span>Not checked yet</span></div></li>
+        <li data-step="clip"><i></i><div><b>Sample recitation</b><span>Not checked yet</span></div></li>
+        <li data-step="text"><i></i><div><b>Ayah sounds</b><span>Not checked yet</span></div></li>
+        <li data-step="mic"><i></i><div><b>Microphone</b><span>Optional. Recite any ayah and it shows where you are.</span></div></li>
+      </ol>
+
+      <div class="row">
+        <button id="run" class="primary">Run check</button>
+        <button id="mic" disabled>Use microphone</button>
+        <button id="copy" class="quiet" disabled>Copy report</button>
+      </div>
+
+      <pre id="heard" hidden></pre>
+    </main>
+    <script src="../chapters.js"></script>
+    <script src="client.js"></script>
+    <script src="tap.js"></script>
+    <script src="check.js"></script>
+  </body>
+</html>

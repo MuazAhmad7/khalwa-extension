@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khalwa: memorize the Quran, undistracted</title>
+<meta name="description" content="A free extension for Chrome, Edge, Brave and Arc. Pick your ayahs on quran.com, and distracting sites stay closed until you’ve memorized them.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#08090c" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.png">
+<!-- The ayahs are set in Amiri Quran (SIL Open Font License). -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&amp;display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<!-- TO DO: there is no store listing yet. Once there is, replace both
+     href="#add-to-chrome" links on this page with its address. -->
+
+<main>
+<section class="track" aria-label="What it does">
+  <div class="stage">
+    <canvas class="dots" aria-hidden="true"></canvas>
+    <header><span class="brand" data-words>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="37.96 9.16" transform="rotate(-10 12 12)"/><circle cx="17.3" cy="6.7" r="1.6" fill="currentColor"/></svg>
+      Khalwa</span></header>
+
+    <div class="middle">
+      <div class="dial">
+        <svg class="line" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M89.47 35.64A42 42 0 1 1 64.36 10.53"/>
+          <path class="ink" d="M89.47 35.64A42 42 0 1 1 64.36 10.53" pathLength="100" stroke-dasharray="0 200" opacity="0"/>
+        </svg>
+
+        <div class="bubble" aria-live="polite">
+          <h1>Memorize<br>the Quran,<br>undistracted.</h1>
+
+          <div class="pane" hidden>
+            <span class="khalwa" lang="ar" dir="rtl">خلوة</span>
+            <p>Begin a Khalwa, time set apart. Pick your ayahs, and distracting sites stay closed until you’ve memorized them.</p>
+          </div>
+
+          <div class="pane" hidden>
+            <!-- Al-Qamar 54:17, Uthmani script. One span per word. -->
+            <p class="ayah" lang="ar" dir="rtl"><span style="--n: 0">وَلَقَدْ</span> <span style="--n: 1">يَسَّرْنَا</span> <span style="--n: 2">ٱلْقُرْءَانَ</span> <span style="--n: 3">لِلذِّكْرِ</span> <span style="--n: 4">فَهَلْ</span> <span style="--n: 5">مِن</span> <span style="--n: 6">مُّدَّكِرٍ</span></p>
+            <p>Recite, and quran.com follows you word by word.</p>
+          </div>
+
+          <div class="pane" hidden>
+            <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <p>When a video is reciting Quran, its ayah and translation appear over it.</p>
+          </div>
+
+          <div class="pane names" hidden>
+            <p><a href="https://quran.com">quran.com</a> <small>the text and translation</small></p>
+            <p><a href="https://sdk.quranlab.ai">Quran Lab</a> <small>the model that hears you</small></p>
+            <p><a href="https://github.com/fazals3/taraweeh-live">Taraweeh Live</a> <small>finding your place as you recite</small></p>
+            <p><a href="https://fonts.google.com/specimen/Amiri+Quran">Amiri Quran</a> <small>the typeface</small></p>
+          </div>
+        </div>
+
+        <!-- The ring's points. data-says is what the ring's own dot types while that point is open. -->
+        <button type="button" class="point right" style="--x: 89.77%; --y: 63.5%" data-says="youtube.com| opens in 2 ayahs"><i></i><span data-words>Focus</span></button>
+        <button type="button" class="point below" style="--x: 45.43%; --y: 91.75%" data-says="Al-Qamar| 54:17"><i></i><span data-words>Recite</span></button>
+        <button type="button" class="point left" style="--x: 8.25%; --y: 54.57%" data-says="Listening| on your computer"><i></i><span data-words>Listen</span></button>
+        <button type="button" class="point above" style="--x: 36.5%; --y: 10.23%" data-says="No account,| nothing to pay"><i></i><span data-words>Built on</span></button>
+
+        <span class="tip" aria-hidden="true"></span>
+        <p class="says" data-words data-says="youtube.com| opens in 2 ayahs"><span class="spoken">youtube.com opens in 2 ayahs</span><span class="typed" aria-hidden="true"><b>youtube.com</b><span> opens in 2 ayahs</span><i></i></span></p>
+      </div>
+
+      <div class="get">
+        <a class="button" href="#add-to-chrome">Add to Chrome</a>
+        <small data-words>Free. Also for Edge, Brave and Arc.</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="rest">
+  <section class="how" aria-label="How it works">
+    <h2 class="story">Pick your ayahs on quran.com, and distracting sites close. Memorize one ayah, mark it, and go on to the next. When you’ve finished, they open again.</h2>
+
+    <div class="demo">
+      <!-- Al-Mulk 67:1 to 67:5, Uthmani script. -->
+      <p class="ayahs" lang="ar" dir="rtl"><span class="done">تَبَـٰرَكَ ٱلَّذِى بِيَدِهِ ٱلْمُلْكُ وَهُوَ عَلَىٰ كُلِّ شَىْءٍ قَدِيرٌ ۝١</span> <span class="now">ٱلَّذِى خَلَقَ ٱلْمَوْتَ وَٱلْحَيَوٰةَ لِيَبْلُوَكُمْ أَيُّكُمْ أَحْسَنُ عَمَلًا ۚ وَهُوَ ٱلْعَزِيزُ ٱلْغَفُورُ ۝٢</span> <span>ٱلَّذِى خَلَقَ سَبْعَ سَمَـٰوَٰتٍ طِبَاقًا ۖ مَّا تَرَىٰ فِى خَلْقِ ٱلرَّحْمَـٰنِ مِن تَفَـٰوُتٍ ۖ فَٱرْجِعِ ٱلْبَصَرَ هَلْ تَرَىٰ مِن فُطُورٍ ۝٣</span> <span class="later">ثُمَّ ٱرْجِعِ ٱلْبَصَرَ كَرَّتَيْنِ يَنقَلِبْ إِلَيْكَ ٱلْبَصَرُ خَاسِئًا وَهُوَ حَسِيرٌ ۝٤ وَلَقَدْ زَيَّنَّا ٱلسَّمَآءَ ٱلدُّنْيَا بِمَصَـٰبِيحَ وَجَعَلْنَـٰهَا رُجُومًا لِّلشَّيَـٰطِينِ ۖ وَأَعْتَدْنَا لَهُمْ عَذَابَ ٱلسَّعِيرِ ۝٥</span></p>
+      <div class="tiles">
+        <div class="tile">
+          <strong>Al-Mulk</strong>
+          <span class="soft"><span class="count">1</span> of 30 ayahs</span>
+          <div class="bar" aria-hidden="true"><i></i></div>
+        </div>
+        <div class="tile">
+          <p aria-live="polite"><b>youtube.com</b> <span class="soft when">opens in 2 ayahs</span></p>
+          <button type="button" class="button mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgb(22,120,78)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Ayah 2 memorized</span></button>
+        </div>
+      </div>
+    </div>
+    <p class="try">Try it. Mark two ayahs and youtube.com opens.</p>
+  </section>
+
+  <section class="built" aria-labelledby="built">
+    <h2 id="built">Built on</h2>
+    <dl>
+      <div><dt><a href="https://quran.com">quran.com</a></dt><dd>The page you memorize on, the Arabic text and its translation.</dd></div>
+      <div><dt><a href="https://sdk.quranlab.ai">Quran Lab</a></dt><dd>TajweedFormer, the model that hears the recitation. It runs on your computer, and the sound stays there unless you choose to share it with Quran Lab.</dd></div>
+      <div><dt><a href="https://github.com/fazals3/taraweeh-live">Taraweeh Live</a></dt><dd>Fazal Shaikh’s open-source way of finding the reciter’s place.</dd></div>
+      <div><dt><a href="https://fonts.google.com/specimen/Amiri+Quran">Amiri Quran</a></dt><dd>The typeface for the ayahs.</dd></div>
+      <div><dt><a href="https://commons.wikimedia.org">Wikimedia Commons</a></dt><dd>The photographs behind the ring: Kairouan in 1880, Shiraz, Istanbul, a drop of water, and a medallion from a Quran in the Chester Beatty. All free to use.</dd></div>
+    </dl>
+  </section>
+
+  <footer>
+    <a class="button" href="#add-to-chrome">Add to Chrome</a>
+    <small>Free, with no account. Also for Edge, Brave and Arc.</small>
+    <small><a href="privacy/">Privacy</a></small>
+  </footer>
+</div>
+</main>
+
+<script src="photos.js" defer></script>
+<script src="glass.js" defer></script>
+<script src="dots.js" defer></script>
+<script src="site.js" defer></script>
+</body>
+</html>

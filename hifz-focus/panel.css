@@ -1,0 +1,351 @@
+/* The panel the toolbar button opens on quran.com (panel.js). It shows the popup's
+   screens (ui.js, style.css), but each part is its own piece of clear liquid glass
+   floating over the page, like Control Center and like the bar: the Quran text behind it
+   shows through, bent at the rim, and softened and lightly tinted with the page's own
+   color in the middle: enough to read the words on it, never enough to hide the page.
+   A glow of that same color around the words (--halo) does the rest. On other websites the glass is dense
+   instead (.away, below): what is behind there can be anything.
+
+   --m is how far a piece has materialized (0 to 1). Everything that makes it glass
+   (blur, tint, rim light, shadow) is scaled by it, so a piece appears by its light
+   coming in rather than by fading. */
+
+.panel {
+  --m: 1;
+  --glass: var(--paper); /* the glass's own color: the page's, so it isn't white */
+  --frost: 0.3; /* and how much of it there is: about twice the bar's, since small words sit on it */
+  --soft: 3.4; /* how soft the page looks through the middle (px): the pieces are far bigger than the bar, so nearly all of each is middle, and the ayahs behind have to stay there to see; the rim stays clear */
+  --halo: 0.85; /* a glow of the page's color around the words on the glass, so they read over the ayahs */
+  --blur: 0px; /* how soft it looks through the whole piece */
+  --sat: 0.05; /* a touch more color in what's seen through it */
+  --bend: 1.9; /* how strongly its rim bends the page */
+  --magnify: 0.02; /* and how much the whole piece magnifies it */
+  --sheen: 0.22; /* the soft light across the top of each piece */
+  --iri: 0.5; /* the faint rainbow along the rim */
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 2147483001;
+  box-sizing: border-box;
+  width: 380px;
+  max-width: 100vw;
+  max-height: 100vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  /* Room around the pieces, so the scroll box doesn't cut off their shadows. */
+  padding: 10px 12px 36px 16px;
+  outline: none;
+  color: rgb(var(--ink));
+  font: 15px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Helvetica Neue", sans-serif;
+  letter-spacing: -0.005em;
+  text-align: left;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* In the dark the tint is stronger, so light text stays readable over the light
+   Quran text behind it, and the rainbow on the rim all but goes. */
+.panel.dark {
+  --frost: 0.42;
+  --blur: 0px;
+  --sheen: 0.12;
+  --iri: 0.08;
+}
+
+/* On any other website what is behind is not the Quran, and it can be anything: there
+   the glass is denser and softer, so the text on it always reads. */
+.panel.away {
+  --halo: 0; /* dense glass needs none */
+  --frost: 0.6;
+  --soft: 6;
+  --blur: 14px;
+}
+
+.panel.away.dark {
+  --glass: 24, 23, 22;
+  --frost: 0.74;
+  --blur: 22px;
+}
+
+.panel::-webkit-scrollbar {
+  display: none;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.panel .app {
+  transform-origin: 100% 0;
+}
+
+.panel .view,
+.panel .view > .p-body {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+/* ---------- The pieces of glass ---------- */
+
+.panel :is(.view > .tile, .view > .p-body > :is(.card, .confirm, .note, .foot), .view > .p-body > .links > .tx) {
+  text-shadow:
+    0 0 1.5px rgba(var(--glass), calc(var(--m) * var(--halo))),
+    0 0 5px rgba(var(--glass), calc(var(--m) * var(--halo))),
+    0 0 12px rgba(var(--glass), calc(var(--m) * var(--halo) * 0.8));
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  border-radius: 28px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, calc(var(--m) * var(--sheen) * var(--rim-a))), rgba(255, 255, 255, 0) 45%),
+    rgba(var(--glass), calc(var(--m) * var(--frost)));
+  /* Plain softened glass until panel.js fits the refraction to the piece's size. */
+  -webkit-backdrop-filter: blur(calc(var(--m) * 4px));
+  backdrop-filter: blur(calc(var(--m) * 4px));
+  /* A bubble's edge, not a border: light gathers softly inside the whole rim (most at
+     the top), a little shade where the bottom curves away, a line around it that is
+     barely there, then the shadow it casts. */
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, calc(var(--m) * 0.5 * var(--rim-a))),
+    inset 0 -1px 1px rgba(255, 255, 255, calc(var(--m) * 0.18 * var(--rim-a))),
+    inset 0 0 20px -5px rgba(255, 255, 255, calc(var(--m) * 0.5 * var(--rim-a))),
+    inset 0 12px 18px -12px rgba(255, 255, 255, calc(var(--m) * 0.55 * var(--rim-a))),
+    inset 0 -12px 18px -14px rgba(var(--shade), calc(var(--m) * 0.14 * var(--shade-a))),
+    0 0 0 0.5px rgba(var(--shade), calc(var(--m) * 0.05)),
+    0 1.5px 4px rgba(var(--shade), calc(var(--m) * 0.06 * var(--shade-a))),
+    0 18px 40px -16px rgba(var(--shade), calc(var(--m) * 0.26 * var(--shade-a)));
+  opacity: clamp(0, calc(var(--m) * 2.5), 1);
+  animation: none;
+}
+
+/* What sits on the glass comes in once the glass is mostly there. */
+.panel :is(.view > .tile, .view > .p-body > :is(.card, .confirm, .note, .foot)) > * {
+  opacity: clamp(0, calc(var(--m) * 2 - 1), 1);
+}
+
+/* The lit rim: brightest where the light is (top left, or wherever the pointer is),
+   and again on the far edge, where light comes back out through the glass. Under it,
+   a faint rainbow, as a glass edge splits light (--iri; almost none in the dark). */
+.panel :is(.view > .tile, .view > .p-body > :is(.card, .confirm, .note, .foot), .view > .p-body > .links > .tx)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      150% 150% at var(--lx, 15%) var(--ly, 0%),
+      rgba(255, 255, 255, calc(0.8 * var(--rim-a))) 0%,
+      rgba(255, 255, 255, calc(0.2 * var(--rim-a))) 35%,
+      rgba(255, 255, 255, calc(0.04 * var(--rim-a))) 60%,
+      rgba(255, 255, 255, calc(0.4 * var(--rim-a))) 100%
+    ),
+    conic-gradient(
+      from 200deg,
+      rgba(255, 150, 190, calc(0.5 * var(--iri))),
+      rgba(140, 190, 255, calc(0.55 * var(--iri))),
+      rgba(160, 250, 215, calc(0.45 * var(--iri))),
+      rgba(220, 170, 255, calc(0.5 * var(--iri))),
+      rgba(255, 210, 160, calc(0.5 * var(--iri))),
+      rgba(255, 150, 190, calc(0.5 * var(--iri)))
+    );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: var(--m);
+}
+
+/* Glass doesn't go on glass: inside a piece, the grouped rows are just rows. */
+.panel .tile .rows {
+  border-radius: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.panel .tile .rows::after {
+  content: none;
+}
+
+/* ---------- Each piece ---------- */
+
+.panel .tile.head {
+  padding: 12px 16px 18px 18px;
+}
+
+.panel .tile.head .p-top {
+  margin: 0 -4px 14px 0;
+}
+
+.panel .tile.group {
+  --frost: 0.42; /* rows of small text: three times the bar's tint (it was four, which hid the page) */
+  padding: 16px 18px 18px;
+}
+
+.panel.dark .tile.group {
+  --frost: 0.55;
+}
+
+.panel.away .tile.group {
+  --frost: 0.7;
+}
+
+.panel.away.dark .tile.group {
+  --frost: 0.8;
+}
+
+.panel .tile.group .p-head {
+  margin-bottom: 8px;
+}
+
+.panel .tile.group .p-head + .rows {
+  margin-bottom: 6px;
+}
+
+.panel .tile.group .p-body {
+  margin-top: 6px;
+  gap: 14px;
+}
+
+.panel .tile.group .note[style] {
+  margin: 4px 0 0 !important;
+}
+
+.panel .view > .p-body > .card {
+  padding: 18px 16px 16px;
+  gap: 14px;
+}
+
+.panel .tile.head.main {
+  padding-bottom: 22px;
+}
+
+.panel .view > .p-body > .confirm {
+  padding: 16px 18px;
+}
+
+.panel .view > .p-body > .note {
+  padding: 13px 18px;
+  border-radius: 22px;
+}
+
+.panel .view > .p-body > .foot {
+  padding: 11px 18px 12px;
+  border-radius: 20px;
+  font-size: 12.5px;
+}
+
+/* The links under the sprint are three small capsules. */
+.panel .view > .p-body > .links {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+
+.panel .view > .p-body > .links > .tx {
+  flex: 1 1 auto;
+  border-radius: 999px;
+  padding: 11px 14px;
+  font-size: 14px;
+  text-align: center;
+  white-space: nowrap;
+  color: rgba(var(--ink), 0.8);
+}
+
+.panel .view > .p-body > .links > .tx:hover {
+  --sheen: 0.95;
+  color: rgb(var(--ink));
+}
+
+/* ---------- Touch ----------
+   A pressed control gives a little, lights up from where it was touched (panel.js
+   plays the light), and springs back when let go. */
+
+.panel button {
+  position: relative;
+  transition-property: background-color, color, opacity, filter, transform;
+  transition-duration: 0.16s, 0.16s, 0.16s, 0.16s, 0.55s;
+  transition-timing-function: ease, ease, ease, ease, cubic-bezier(0.25, 1.6, 0.45, 1);
+}
+
+.panel button:active:not(:disabled) {
+  transform: scale(0.95);
+  transition-duration: 0.16s, 0.16s, 0.16s, 0.16s, 0.1s;
+  transition-timing-function: ease;
+}
+
+.panel button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(140px circle at var(--px, 50%) var(--py, 50%), rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 70%);
+}
+
+/* ---------- Settings that ask for less ---------- */
+
+@media (prefers-reduced-transparency: reduce) {
+  .panel,
+  .panel .tile.group {
+    --frost: 0.94;
+    --halo: 0;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .panel :is(.view > .tile, .view > .p-body > :is(.card, .confirm, .note, .foot), .view > .p-body > .links > .tx) {
+    outline: 1px solid rgba(var(--ink), 0.5);
+    outline-offset: -1px;
+  }
+}
+
+/* The surah list stands to the left of the main pieces: the panel widens for it. */
+.panel.wide {
+  width: 744px;
+}
+
+.panel .view.listing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 352px;
+  column-gap: 12px;
+  align-items: start;
+}
+
+.panel .view.listing > :not(.surahs) {
+  display: block;
+  grid-column: 2;
+}
+
+.panel .view.listing > .p-body {
+  display: grid;
+}
+
+.panel .view.listing > .surahs {
+  grid-column: 1;
+  grid-row: 1 / span 6;
+  margin: 0;
+}
+
+.panel .tile.group.surahs {
+  padding-bottom: 16px;
+}
+
+/* A narrow window: the list goes above the rest instead. */
+@media (max-width: 760px) {
+  .panel.wide {
+    width: 380px;
+  }
+
+  .panel .view.listing {
+    display: block;
+  }
+}

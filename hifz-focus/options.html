@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Khalwa settings</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="page">
+    <main class="wrap">
+      <span class="brand" id="brand">Khalwa</span>
+      <h1>Blocked sites</h1>
+      <p class="lock-banner" id="lockBanner" hidden>These are locked while a session or cool-down is running.</p>
+
+      <h2>During a session</h2>
+      <p class="hint">
+        One per line. Subdomains count too, so <code>youtube.com</code> also blocks <code>m.youtube.com</code>.
+      </p>
+      <textarea id="blocklist" rows="11" spellcheck="false" aria-label="Blocked sites"></textarea>
+
+      <h2>Allowed in strict mode</h2>
+      <p class="hint">Strict mode blocks every website except these. quran.com is always allowed.</p>
+      <textarea id="allowlist" rows="5" spellcheck="false" aria-label="Allowed sites"></textarea>
+
+      <div class="actions">
+        <button type="button" class="btn primary" id="save">Save</button>
+        <button type="button" class="btn" id="reset">Restore defaults</button>
+        <span class="saved" id="saved" role="status"></span>
+      </div>
+    </main>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

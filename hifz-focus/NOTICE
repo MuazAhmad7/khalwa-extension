@@ -1,0 +1,72 @@
+Khalwa
+
+hifz-focus/listen/follow.js is a JavaScript port of parts of Taraweeh Live
+(https://github.com/fazals3/taraweeh-live: taraweeh_live/locate.py, lattice.py and
+tracker.py), used under the MIT licence:
+
+  MIT License
+
+  Copyright (c) 2026 Fazal Shaikh
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+The listening model is Quran Lab's TajweedFormer, used through Quran Lab's SDK under
+Quran Lab's own licence (NPL-1.3). It is not part of this extension's files.
+
+hifz-focus/listen/madd-table.js is made from Quran Lab's dataset quran-tajweed-phonetics
+(https://huggingface.co/datasets/Quran-Lab/quran-tajweed-phonetics, licence NPL-1.2) by
+tools/build-madd-table.py: for each long vowel its class, its counts and its rule, and
+for each rule its name and the dataset's first citation. The dataset is not part of this
+extension's files.
+As something made from that dataset, madd-table.js is distributed under the same licence
+(the Quran-Lab No-Profit License, version 1.2; its text is in LICENSES/NPL-1.2.txt of the
+project's repository and with the dataset): it may not be sold, and anything made from it
+stays under that licence.
+
+The tajweed colors on captions follow quran.com's tajweed text (its API's
+verses/uthmani_tajweed).
+
+The caption's typefaces (hifz-focus/fonts/), each file as its makers publish it, unchanged:
+
+- UthmanicHafs1Ver18.woff2 is "KFGQPC HAFS Uthmanic Script", copyright (c) 2010 King Fahd
+  Glorious Quran Printing Complex, Al-Madinah Al-Munawwarah. Its licence, which is written
+  inside the file, grants "free of cost, to any person obtaining a copy of this Font
+  accompanying this license, the rights to Use, Copy, Distribute", on the conditions that
+  the font is not sold, modified, altered, translated, reverse engineered, decompiled or
+  disassembled, and that it is provided "as is" without warranty. Taken from quran.com.
+- hafs-nastaliq-0.10.woff is "KFGQPC Nastaleeq" (Hafs, version 0.10), copyright (c) 2010 King
+  Fahd Glorious Quran Printing Complex, designed by Alif Lam Mim Tech. (Ashfaq A. Niazi). The
+  same licence is written inside it: free "to Use, Copy, Distribute", not to be sold or
+  changed, "as is". It is the Complex's own web copy of the typeface, taken from the Complex
+  (https://qurancomplex.gov.sa/fonts/hafs-nastaliq; the file is
+  https://qurancomplex.gov.sa/fonts/hafs-nastaliq-0.10.woff, SHA-256
+  85dadb22fcdc9fee2303d64ace30534c7d6fdffb3f75eccdef4e4cb2e5936afa).
+- AmiriQuran-arabic.woff2 is Amiri Quran (its Arabic part), copyright 2010-2022 The Amiri
+  Project Authors (https://github.com/aliftype/amiri), under the SIL Open Font License 1.1
+  (https://openfontlicense.org). Taken from Google Fonts.
+
+The caption's Plain script is quran.com's "imlaei" text (its API's verses/imlaei).
+
+The caption's IndoPak script (hifz-focus/text/indopak.json) is the King Fahd Glorious Quran
+Printing Complex's own text for that typeface, from the document published with it in one
+download (hafs-nastaliq-0.10.zip on the page above, SHA-256
+56543ae78f1792b6b8911ba57dd70fb542a311ac0339b1f85563ff446d021442). Nothing in it is changed:
+tools/build-indopak.py only cuts it into surahs and ayahs, leaving out each ayah's number and
+the sign written on the number. quran.com's IndoPak texts are not used, because they are
+written for changed copies of the typeface.

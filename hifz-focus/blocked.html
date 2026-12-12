@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blocked by Khalwa</title>
+    <!-- The ayah text is set in Amiri Quran (SIL Open Font License). -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap" />
+    <link rel="stylesheet" href="blocked.css" />
+  </head>
+  <body>
+    <span class="brand" id="brand">Khalwa</span>
+    <main class="stage" id="stage">
+      <h1 class="sr" id="heading"></h1>
+      <!-- The logo's ring: it fills as you memorize, with a point for each ayah. -->
+      <div class="dial" id="dial">
+        <svg class="ring" id="ring" role="img">
+          <path class="track" id="track" />
+          <path class="fill" id="fill" pathLength="100" />
+        </svg>
+        <div class="centre" id="centre"><span class="over" id="over"></span><span class="big" id="big"></span></div>
+        <div class="bubble" id="bubble">
+          <span class="light" aria-hidden="true"></span>
+          <span class="rim" aria-hidden="true"></span>
+          <div class="panel" id="panel"></div>
+        </div>
+        <div class="points" id="points"></div>
+        <button type="button" class="dot" id="dot" aria-label="Play the message again"><i class="pulse"></i><i class="core"></i></button>
+        <p class="msg" id="msg"></p>
+      </div>
+      <div class="actions" id="actions">
+        <button type="button" class="btn" id="back">Return to quran.com</button>
+        <button type="button" class="btn" id="continue" hidden>Continue to site</button>
+      </div>
+    </main>
+    <script src="glass.js"></script>
+    <script type="module" src="blocked.js"></script>
+  </body>
+</html>
