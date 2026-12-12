@@ -6,20 +6,69 @@ distracting sites stay blocked until you have memorized them.
 
 Website: https://khalwa.ai
 
-![The Khalwa panel during a session on Surah Al-Waqi'ah](brand/ui/pieces/panel.png)
+<p>
+  <img src="brand/ui/pieces/panel.png" alt="The Khalwa panel during a session on Surah Al-Waqi'ah" width="400">
+  <img src="brand/ui/pieces/panel-other-site.png" alt="The same panel on another website, in dark glass" width="400">
+</p>
 
-## What it does
+Khalwa does three things: it keeps you on the ayahs you set out to memorize, it listens
+while you recite them from memory, and it shows the ayah when you listen to a recitation.
 
-- **Sessions.** Choose a surah and a goal, begin a session of a few ayahs, and mark each one
-  as you memorize it. The bar at the bottom of the page follows where you are.
-- **Blocking.** The sites you list are blocked only while a session runs.
-- **Reciting from memory.** Hide the ayahs and recite: the words come back as they are
-  heard, and a card shows a word that was heard differently. Listening happens on your
-  computer. Automatic feedback can be wrong, and it does not replace a teacher.
-- **Captions.** When a video or audio player on any site plays a recitation, the ayah and
-  its translation (Saheeh International) can be shown over it.
+## Memorize
 
-Pictures of every piece of the interface are in [`brand/ui`](brand/ui).
+Choose a surah and a goal, then begin a session of a few ayahs. The ayahs of the session
+stay bright and the rest of the page is dimmed. Press **Memorized** as you finish each one.
+The sites you list (YouTube, social media, anything you choose) are blocked only while the
+session runs, and open again when its ayahs are done.
+
+<img src="brand/ui/pieces/bar-session.png" alt="The bar at the bottom of quran.com during a session" width="560">
+
+The panel behind the toolbar button holds your progress in every surah:
+
+<img src="brand/ui/pieces/panel-surahs.png" alt="The surah list with how much of each surah is memorized" width="640">
+
+and the settings for blocking and listening:
+
+<img src="brand/ui/pieces/panel-settings.png" alt="The settings: blocking and listening" width="340">
+
+## Recite
+
+Press the eye to hide the ayahs, turn the microphone on, and recite from memory. Khalwa
+listens and follows you on the page: each word comes back as you recite it, the page
+scrolls with you, and if you move to another surah it goes there with you.
+
+<img src="brand/ui/pieces/reciting.png" alt="The bar while listening to a recitation" width="560">
+
+After each ayah you recite from beginning to end, a word that was heard differently from
+what the ayah has gets a quiet mark. Point at it and a card shows what was heard and what
+the ayah has there; for a long vowel, it shows about how many counts were heard against the
+counts of its rule. What is marked is kept in a list to look at again, until you recite
+that ayah with nothing to mark.
+
+<p>
+  <img src="brand/ui/pieces/card-heard.png" alt="A long vowel that was held for about four counts where the ayah has two" width="400">
+  <img src="brand/ui/pieces/card-list.png" alt="The list of what to look at again" width="400">
+</p>
+
+The listening runs on your own computer, with Quran Lab's TajweedFormer model, which is
+downloaded once (about 55 MB). **Automatic feedback can be wrong. It does not replace a
+teacher.**
+
+## Listen
+
+When a video, a live stream or an audio player on any website plays a recitation, Khalwa
+can show the ayah being recited over it: the Arabic with the current word lit, its
+translation (Saheeh International), and the surah and ayah number. Nothing is shown for
+anything that is not Quran. It is off until you turn it on; the first video whose title
+mentions Quran asks once.
+
+![The ayah and its translation over a video of a recitation](brand/ui/pieces/captions.png)
+
+The captions come in four styles and four Arabic scripts (Uthmani, IndoPak, Amiri and
+plain), with tajweed colors if you want them.
+
+Pictures of every piece of the interface, in light and dark, are in [`brand/ui`](brand/ui).
+The marked word in these pictures is an example; the page behind the interface is quran.com.
 
 ## What is in this repository
 
