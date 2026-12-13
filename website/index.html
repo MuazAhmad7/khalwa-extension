@@ -3,13 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Khalwa: memorize the Quran, undistracted</title>
-<meta name="description" content="A free extension for Chrome, Edge, Brave and Arc. Pick your ayahs on quran.com, and distracting sites stay closed until you’ve memorized them.">
+<title>Khalwa: Memorize The Quran, Undistracted</title>
+<meta name="description" content="A free extension for Chrome, Edge, Brave and Arc. Pick your ayahs on Quran.com, and distracting sites stay closed until you’ve memorized them.">
+<!-- What a link to this page shows when it is sent to someone. The picture is this page's
+     own opening, made by tools/site-preview.mjs. -->
+<link rel="canonical" href="https://khalwa.ai/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Khalwa">
+<meta property="og:url" content="https://khalwa.ai/">
+<meta property="og:title" content="Khalwa: Memorize The Quran, Undistracted">
+<meta property="og:description" content="A free extension for Chrome, Edge, Brave and Arc. Pick your ayahs on Quran.com, and distracting sites stay closed until you’ve memorized them.">
+<meta property="og:image" content="https://khalwa.ai/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Khalwa: Memorize The Quran, Undistracted.">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#08090c" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon.png">
-<!-- The ayahs are set in Amiri Quran (SIL Open Font License). -->
+<!-- This page's ayahs are set in Amiri Quran (SIL Open Font License). -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&amp;display=swap">
 <link rel="stylesheet" href="site.css">
@@ -35,7 +49,7 @@
         </svg>
 
         <div class="bubble" aria-live="polite">
-          <h1>Memorize<br>the Quran,<br>undistracted.</h1>
+          <h1>Memorize<br>The Quran,<br>Undistracted.</h1>
 
           <div class="pane" hidden>
             <span class="khalwa" lang="ar" dir="rtl">خلوة</span>
@@ -45,7 +59,8 @@
           <div class="pane" hidden>
             <!-- Al-Qamar 54:17, Uthmani script. One span per word. -->
             <p class="ayah" lang="ar" dir="rtl"><span style="--n: 0">وَلَقَدْ</span> <span style="--n: 1">يَسَّرْنَا</span> <span style="--n: 2">ٱلْقُرْءَانَ</span> <span style="--n: 3">لِلذِّكْرِ</span> <span style="--n: 4">فَهَلْ</span> <span style="--n: 5">مِن</span> <span style="--n: 6">مُّدَّكِرٍ</span></p>
-            <p>Recite, and quran.com follows you word by word.</p>
+            <p>Recite, and Quran.com follows you word by word.</p>
+            <span class="bars voice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
           </div>
 
           <div class="pane" hidden>
@@ -53,11 +68,11 @@
             <p>When a video is reciting Quran, its ayah and translation appear over it.</p>
           </div>
 
-          <div class="pane names" hidden>
-            <p><a href="https://quran.com">quran.com</a> <small>the text and translation</small></p>
-            <p><a href="https://sdk.quranlab.ai">Quran Lab</a> <small>the model that hears you</small></p>
-            <p><a href="https://github.com/fazals3/taraweeh-live">Taraweeh Live</a> <small>finding your place as you recite</small></p>
-            <p><a href="https://fonts.google.com/specimen/Amiri+Quran">Amiri Quran</a> <small>the typeface</small></p>
+          <div class="pane model" hidden>
+            <small>Quran Lab</small>
+            <a class="former" href="https://sdk.quranlab.ai">TajweedFormer</a>
+            <p>The model that hears you recite, on your own computer.</p>
+            <p class="also">With <a href="https://quran.com">Quran.com</a>, <a href="https://github.com/fazals3/taraweeh-live">Taraweeh Live</a> and the <a href="https://qurancomplex.gov.sa">King Fahd Complex</a>’s scripts.</p>
           </div>
         </div>
 
@@ -81,7 +96,7 @@
 
 <div class="rest">
   <section class="how" aria-label="How it works">
-    <h2 class="story">Pick your ayahs on quran.com, and distracting sites close. Memorize one ayah, mark it, and go on to the next. When you’ve finished, they open again.</h2>
+    <h2 class="story">Pick your ayahs on Quran.com, and distracting sites close. Memorize one ayah, mark it, and go on to the next. When you’ve finished, they open again.</h2>
 
     <div class="demo">
       <!-- Al-Mulk 67:1 to 67:5, Uthmani script. -->
@@ -103,11 +118,18 @@
 
   <section class="built" aria-labelledby="built">
     <h2 id="built">Built on</h2>
+    <div class="former-card">
+      <div>
+        <span class="by">Quran Lab</span>
+        <a class="name" href="https://sdk.quranlab.ai">TajweedFormer</a>
+        <p>The model that hears the recitation. It runs on your computer, and the sound stays there unless you choose to share it with Quran Lab.</p>
+      </div>
+      <span class="voiceprint" aria-hidden="true"><i style="--h: 0.21; --d: -0.00s"></i><i style="--h: 0.24; --d: -0.37s"></i><i style="--h: 0.30; --d: -0.74s"></i><i style="--h: 0.31; --d: -1.11s"></i><i style="--h: 0.44; --d: -1.48s"></i><i style="--h: 0.48; --d: -0.25s"></i><i style="--h: 0.53; --d: -0.62s"></i><i style="--h: 0.67; --d: -0.99s"></i><i style="--h: 0.56; --d: -1.36s"></i><i style="--h: 0.79; --d: -0.13s"></i><i style="--h: 0.79; --d: -0.50s"></i><i style="--h: 0.78; --d: -0.87s"></i><i style="--h: 0.96; --d: -1.24s"></i><i style="--h: 0.74; --d: -0.01s"></i><i style="--h: 0.96; --d: -0.38s"></i><i style="--h: 0.92; --d: -0.75s"></i><i style="--h: 0.81; --d: -1.12s"></i><i style="--h: 0.96; --d: -1.49s"></i><i style="--h: 0.71; --d: -0.26s"></i><i style="--h: 0.83; --d: -0.63s"></i><i style="--h: 0.76; --d: -1.00s"></i><i style="--h: 0.61; --d: -1.37s"></i><i style="--h: 0.68; --d: -0.14s"></i><i style="--h: 0.50; --d: -0.51s"></i><i style="--h: 0.50; --d: -0.88s"></i><i style="--h: 0.43; --d: -1.25s"></i><i style="--h: 0.32; --d: -0.02s"></i><i style="--h: 0.31; --d: -0.39s"></i><i style="--h: 0.24; --d: -0.76s"></i><i style="--h: 0.21; --d: -1.13s"></i></span>
+    </div>
     <dl>
-      <div><dt><a href="https://quran.com">quran.com</a></dt><dd>The page you memorize on, the Arabic text and its translation.</dd></div>
-      <div><dt><a href="https://sdk.quranlab.ai">Quran Lab</a></dt><dd>TajweedFormer, the model that hears the recitation. It runs on your computer, and the sound stays there unless you choose to share it with Quran Lab.</dd></div>
+      <div><dt><a href="https://quran.com">Quran.com</a></dt><dd>The page you memorize on, the Arabic text and its translation.</dd></div>
       <div><dt><a href="https://github.com/fazals3/taraweeh-live">Taraweeh Live</a></dt><dd>Fazal Shaikh’s open-source way of finding the reciter’s place.</dd></div>
-      <div><dt><a href="https://fonts.google.com/specimen/Amiri+Quran">Amiri Quran</a></dt><dd>The typeface for the ayahs.</dd></div>
+      <div><dt><a href="https://qurancomplex.gov.sa">King Fahd Complex</a></dt><dd>The ayahs over a video are set in its Uthmani script. Its IndoPak script, <a href="https://github.com/aliftype/amiri">Amiri Quran</a> and a plain one are there to choose.</dd></div>
       <div><dt><a href="https://commons.wikimedia.org">Wikimedia Commons</a></dt><dd>The photographs behind the ring: Kairouan in 1880, Shiraz, Istanbul, a drop of water, and a medallion from a Quran in the Chester Beatty. All free to use.</dd></div>
     </dl>
   </section>

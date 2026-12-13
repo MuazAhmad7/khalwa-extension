@@ -8,7 +8,7 @@
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), dark = matchMedia("(prefers-color-scheme: dark)");
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), smooth = (t) => t * t * (3 - 2 * t);
 
-  const STEP = 0.85;                                         // how much scrolling a point gets, in screens
+  const STEP = 0.55;                                         // how much scrolling a point gets, in screens
   const last = points.length;                                // 0 is the opening, 1 to 4 the points
   const spot = [{ x: 79.7, y: 20.3 }, ...points.map((p) => ({ x: parseFloat(p.style.getPropertyValue("--x")), y: parseFloat(p.style.getPropertyValue("--y")) }))];
 

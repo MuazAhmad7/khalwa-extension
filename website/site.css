@@ -73,7 +73,9 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 
 
 /* The ring. The track is tall; its screen stays put while you scroll through the points. */
-.track { position: relative; height: 475vh; height: 475svh; }
+/* Its height is site.js's STEP for each of the four points, 0.35 of a screen for the ring to
+   close, and the screen itself. */
+.track { position: relative; height: 355vh; height: 355svh; }
 .stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; overflow: hidden; isolation: isolate; background: var(--stage-haze); }
 .dots { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
 .stage header { padding: 28px 32px 0; }
@@ -105,9 +107,14 @@ h1 { position: absolute; inset: 14%; display: flex; align-items: center; justify
 .bars i:nth-child(1) { animation-delay: -.9s } .bars i:nth-child(2) { animation-delay: -.3s } .bars i:nth-child(3) { animation-delay: -.6s }
 .bars i:nth-child(4) { animation-delay: -.1s } .bars i:nth-child(5) { animation-delay: -.75s } .bars i:nth-child(6) { animation-delay: -.45s }
 .bars i:nth-child(7) { animation-delay: -1.1s } .bars i:nth-child(8) { animation-delay: -.2s } .bars i:nth-child(9) { animation-delay: -.85s }
-.names { gap: 13px; font-size: 15px; line-height: 1.3; }
-.names a { font-weight: 600; }
-.names small { display: block; font-size: 13px; color: rgb(var(--ink) / .66); }
+.bars.voice { gap: .25em; height: 1.4em; margin: .2em 0 0; }
+.bars.voice i { width: .19em; }
+.model { gap: .5em; }
+.model small { font-size: .875em; line-height: 1.3; color: var(--gold-ink); }
+.former { margin-top: -.12em; font-size: 2em; line-height: 1.15; font-weight: 500; letter-spacing: -.03em; }
+.model p { font-size: .94em; line-height: 1.4; }
+.model .also { margin-top: .5em; padding-top: .95em; border-top: 1px solid rgb(var(--ink) / .14); font-size: .8125em; color: rgb(var(--ink) / .7); }
+.also a { font-weight: 500; }
 
 .point { position: absolute; left: var(--x); top: var(--y); z-index: 3; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border-radius: 50%; background: transparent; }
 .point::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; animation: glow 2.8s ease-in-out infinite; }
@@ -164,9 +171,18 @@ h2 { font-weight: 500; letter-spacing: -.026em; }
 .try { margin-top: 18px; font-size: 15px; text-align: center; color: rgb(var(--ink) / .72); }
 
 .built h2 { font-size: 34px; line-height: 1.3; margin-bottom: 22px; }
-.built dl > div { display: grid; grid-template-columns: 240px 1fr; gap: 4px 24px; padding: 17px 0; border-top: 1px solid rgb(var(--ink) / .12); font-size: 17px; line-height: 1.45; }
-.built dt { font-weight: 500; }
+/* The model is what the extension stands on, so it gets the room; the rest sit under it. */
+.former-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 48px; padding: 52px 56px; border-radius: 32px; background: var(--page); box-shadow: 0 0 0 1px var(--page-edge), 0 40px 80px -50px rgb(10 14 30 / .35); }
+.by { display: block; font-size: 17px; line-height: 1.4; font-weight: 500; color: var(--gold-ink); }
+.name { display: inline-block; margin: 2px 0 16px; font-size: clamp(44px, 6.6vw, 80px); line-height: 1.05; font-weight: 500; letter-spacing: -.04em; }
+.former-card p { max-width: 30em; font-size: 17px; line-height: 1.45; color: rgb(var(--ink) / .72); }
+.voiceprint { display: flex; align-items: center; gap: 5px; height: 150px; }
+.voiceprint i { width: 4px; height: calc(var(--h) * 100%); border-radius: 2px; background: rgb(var(--ink)); animation: wave 1.6s ease-in-out var(--d) infinite; }
+.built dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; margin-top: 40px; }
+.built dl > div { padding: 18px 0 20px; border-top: 1px solid rgb(var(--ink) / .12); font-size: 16px; line-height: 1.45; }
+.built dt { margin-bottom: 4px; font-size: 17px; font-weight: 500; }
 .built dd { color: rgb(var(--ink) / .72); }
+.built dd a { text-decoration: underline; text-decoration-color: rgb(var(--ink) / .3); text-underline-offset: 3px; }
 
 footer { display: flex; flex-direction: column; align-items: center; gap: 16px; padding-top: 8px; text-align: center; }
 footer small { font-size: 14px; color: rgb(var(--ink) / .72); }
@@ -187,7 +203,10 @@ footer small { font-size: 14px; color: rgb(var(--ink) / .72); }
   .demo { margin-top: 40px; padding: 16px 0 130px; }
   .ayahs { min-height: 0; padding: 0 18px; font-size: 24px; }
   .tiles { left: 14px; right: 14px; bottom: 14px; width: auto; }
-  .built dl > div { grid-template-columns: 1fr; }
+  .former-card { grid-template-columns: 1fr; gap: 28px; padding: 30px 24px 32px; border-radius: 28px; }
+  .voiceprint { height: 84px; gap: 4px; justify-content: space-between; }
+  .voiceprint i { width: 3px; }
+  .built dl { grid-template-columns: 1fr; margin-top: 28px; }
 }
 @media (max-width: 700px) {
   /* The words in the bubble shrink with the ring. */
@@ -200,7 +219,6 @@ footer small { font-size: 14px; color: rgb(var(--ink) / .72); }
   h1 { font-size: calc(var(--size) * .089); }
   .pane { inset: 12%; gap: 6px; font-size: max(11px, calc(var(--size) * .0445)); }
   .ayah, .khalwa { font-size: calc(var(--size) * .0785); }
-  .names small { display: none; }
 }
 /* A phone on its side, or a very short window */
 @media (max-height: 560px) and (min-width: 560px) {
@@ -213,7 +231,8 @@ footer small { font-size: 14px; color: rgb(var(--ink) / .72); }
   .pane { inset: 14%; gap: 4px; font-size: 12px; }
   .ayah, .khalwa { font-size: 20px; line-height: 1.6; }
   .bars { height: 28px; }
-  .names small { display: none; }
+  .bars.voice { height: 1.2em; }
+  .model .also { margin-top: .2em; padding-top: .6em; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .bubble, .tile { background: var(--page); -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
