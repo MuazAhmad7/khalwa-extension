@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khalwa floating pictures</title>
+<style>
+  :root { color-scheme: light dark; --ink: 10 12 18; --paper: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --ink: 240 243 248; --paper: #08090c; } }
+  body { margin: 0; padding: 40px clamp(20px, 5vw, 64px) 80px; background: var(--paper); color: rgb(var(--ink)); font: 400 15px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  h1 { margin: 0 0 6px; font-size: 26px; font-weight: 500; letter-spacing: -.02em; }
+  h2 { margin: 56px 0 4px; font-size: 18px; font-weight: 500; letter-spacing: -.01em; }
+  p { margin: 0; max-width: 68ch; color: rgb(var(--ink) / .66); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 22px 18px; margin-top: 18px; }
+  .wide { grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); }
+  figure { margin: 0; }
+  a { display: block; border-radius: 14px; overflow: hidden; background: rgb(var(--ink) / .06); }
+  img { display: block; width: 100%; height: auto; }
+  figcaption { margin-top: 8px; font-size: 13px; color: rgb(var(--ink) / .66); }
+  figcaption b { display: block; font-weight: 500; color: rgb(var(--ink)); font-variant-numeric: tabular-nums; }
+</style>
+<h1>Khalwa floating pictures</h1>
+<p>The same scenes on each photo. Click one to open it at full size (the PNG beside each JPG is the lossless one). Names are the file names in this folder.</p>
+
+<script>
+  const SCENES = [
+    ["session-verse", "A session, Verse by Verse: panel and bar"],
+    ["session-mushaf", "A session, Reading (mushaf): panel and bar"],
+    ["reciting-verse", "Reciting from memory, midway, Verse by Verse: recited ayahs clear, the rest hidden"],
+    ["reciting-mushaf", "Reciting from memory, midway, mushaf"],
+    ["heard-verse", "A word heard differently, Verse by Verse: the card and bar"],
+    ["heard-mushaf", "A word heard differently, mushaf"],
+    ["captions", "Captions over a recitation on YouTube"],
+  ];
+  const PHOTOS = [
+    ["plants", "By the window", "MacBook at an angle, leaves in front. Light page.", "", [["plants-dark-session-verse", "The same session with the page in its dark theme"]]],
+    ["book", "Open book", "Laptop almost square-on in a bright room. Light page.", "", []],
+    ["lamp", "Lamp-lit desk", "Monitor seen from the side, out of focus as in the photo. Dark page.", "wide", []],
+  ];
+  const figure = (name, says) => `<figure><a href="${name}.png"><img loading="lazy" src="${name}.jpg" alt="${says}"></a><figcaption><b>${name}</b>${says}</figcaption></figure>`;
+  for (const [photo, title, about, cls, extra] of PHOTOS)
+    document.write(`<h2>${title}</h2><p>${about}</p><div class="grid ${cls}">${SCENES.map(([s, says]) => figure(`${photo}-${s}`, says)).join("")}${extra.map(([n, says]) => figure(n, says)).join("")}</div>`);
+  document.write(`<h2>Garden table</h2><p>The screen can't be seen, so the mark floats above the laptop. The mark itself is in <code>../mark/</code> as SVG, for light and dark backgrounds.</p>
+    <div class="grid">${figure("garden-mark", "The halftone, the ring with its dot, and the headline")}
+    <figure><a href="../mark/khalwa-halftone.svg" style="background:#fff"><img loading="lazy" src="../mark/khalwa-halftone.svg" alt="The mark for light backgrounds"></a><figcaption><b>mark/khalwa-halftone.svg</b>For light backgrounds</figcaption></figure>
+    <figure><a href="../mark/khalwa-halftone-dark.svg" style="background:#08090c"><img loading="lazy" src="../mark/khalwa-halftone-dark.svg" alt="The mark for dark backgrounds"></a><figcaption><b>mark/khalwa-halftone-dark.svg</b>For dark backgrounds</figcaption></figure></div>`);
+</script>
+</html>

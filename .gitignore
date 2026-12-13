@@ -16,3 +16,8 @@ previews/
 backup/
 brand/.work/
 .claude/skills/quranlab-sdk/declaration-sent.json
+
+# The floating pictures' lossless copies (145 MB; the .jpg of each is kept, and
+# tools/brand-floating.mjs makes both again), and the photos as they were downloaded
+brand/floating/*.png
+mock-images/

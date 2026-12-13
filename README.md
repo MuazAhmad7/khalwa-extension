@@ -120,8 +120,8 @@ to others and keep their own terms; the MIT licence does not cover them:
   Fahd Glorious Quran Printing Complex's and the Amiri Project's, unchanged, each under its
   maker's licence.
 - The follower in `hifz-focus/listen/follow.js` is a port of parts of Taraweeh Live (MIT).
-- The photos in `brand/photos/` are under the Unsplash License. Screenshots show quran.com,
-  which belongs to its makers.
+- The photos in `brand/photos/` are under the Unsplash License, and `plants.jpg` under the
+  Pexels License. Screenshots show quran.com and YouTube, which belong to their makers.
 
 [`hifz-focus/NOTICE`](hifz-focus/NOTICE) and [`brand/credits.md`](brand/credits.md) give
 the details and sources.
