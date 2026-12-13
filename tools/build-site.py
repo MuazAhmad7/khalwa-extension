@@ -6,7 +6,9 @@ which is git-ignored because it holds that key.
 Usage: python3 -I tools/build-site.py
 Then:  cd deploy/site && railway up --ci --service khalwa
 """
+import hashlib
 import pathlib
+import re
 import shutil
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -71,6 +73,29 @@ CADDYFILE = f"""{{
 """
 
 
+def stamp(public):
+    """Adds each file's own fingerprint to its address in the site's pages (site.css?v=0a27369d80).
+    khalwa.ai is behind Cloudflare, which keeps a stylesheet, script or picture for hours under
+    its address, and so do browsers: a new page was served with the old stylesheet. A changed
+    file now has a new address, so nothing old is served with it."""
+    def mark(file):
+        return hashlib.sha256(file.read_bytes()).hexdigest()[:10]
+
+    for page in (public / "index.html", public / "privacy" / "index.html"):
+        def local(m):
+            file = (page.parent / m.group(2)).resolve()
+            return m.group(0) if not file.is_file() else f'{m.group(1)}="{m.group(2)}?v={mark(file)}"'
+
+        def own(m):
+            file = public / m.group(1)
+            return m.group(0) if not file.is_file() else f"{m.group(0)}?v={mark(file)}"
+
+        html = page.read_text()
+        html = re.sub(r'\b(href|src)="((?:\.\./)?[\w-]+\.(?:css|js|png|jpg))"', local, html)
+        html = re.sub(r"https://khalwa\.ai/([\w-]+\.(?:jpg|png))(?=\")", own, html)
+        page.write_text(html)
+
+
 def main():
     if not KEY.exists():
         raise SystemExit(f"{KEY} is missing: it holds the listening page's production key")
@@ -84,6 +109,7 @@ def main():
         shutil.copy(ROOT / "bridge" / name, listen / name)
     shutil.copy(KEY, listen / "config.js")
     (listen / "config.js").chmod(0o644)
+    stamp(OUT / "public")
     (OUT / "Caddyfile").write_text(CADDYFILE)
     for p in sorted(OUT.rglob("*")):
         if p.is_file():
