@@ -75,8 +75,13 @@ const stub = {
   context,
   calibration: { json: vectors.calibration, sha256: file.calibration_sha256 },
 };
+// Dark sites that leave <body> see-through: the page's color on <html>, or on a wrapper
+// inside a body that was never given a color.
+const darkPage = (how) => `<!doctype html><html><meta charset="utf-8"><title>A dark site</title><style>${how === "html" ? "html{background:#08090c}body{margin:0;color:#f0f3f8}" : "body{margin:0}#app{min-height:100vh;background:#101216;color:#e8eaee}"}main{max-width:760px;margin:0 auto;padding:40px 24px;font:17px Georgia,serif}.a{font-size:30px;line-height:2;direction:rtl;margin:26px 0 6px}</style>
+<div id="app"><main><h1>Surah 112</h1>${plain.map((v, i) => `<p class="a">${v.text_imlaei} <span>(${i + 1})</span></p>`).join("\n")}</main></div></html>`;
 const server = http.createServer((req, res) => {
   const url = req.url.split("?")[0];
+  if (url === "/dark-html.html" || url === "/dark-wrap.html") return res.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(darkPage(url === "/dark-html.html" ? "html" : "wrap"));
   const js = { "content-type": "text/javascript", "cache-control": "no-store" };
   if (url === "/surah.html") return res.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(SURAH);
   const html = { "content-type": "text/html; charset=utf-8" };
@@ -244,6 +249,28 @@ const opened = await opening;
 check("its button opens that surah on quran.com", !!opened && /quran\.com\/(113|al-falaq)\b/.test(opened.url()), opened ? opened.url() : "no tab");
 if (opened) await opened.close();
 await l.close();
+
+// The glass takes the light or dark of the page the text sits on, wherever the site paints it.
+const glassOn = async (address) => {
+  const g = await ctx.newPage();
+  g.on("pageerror", (err) => errors.push(String(err)));
+  await g.goto(address);
+  await waitFor(() => dockOn(g), 20000);
+  await sleep(600);
+  const got = await g.evaluate(() => {
+    const st = getComputedStyle(document.documentElement);
+    return { wrap: document.getElementById("hifz-focus-dock").shadowRoot.querySelector(".wrap").className, page: st.getPropertyValue("--hf-page-rgb").trim(), ink: st.getPropertyValue("--hf-ink-rgb").trim() };
+  });
+  await g.screenshot({ path: path.join(SHOTS, `anysite${DARK ? "-dark" : ""}-7-${address.split("/").pop().replace(".html", "")}.png`) });
+  await g.close();
+  return got;
+};
+const onHtml = await glassOn("http://othersite.test/dark-html.html");
+check("a dark site painted on <html> gets the dark glass", /\bdark\b/.test(onHtml.wrap) && onHtml.page === "8, 9, 12" && onHtml.ink === "240, 243, 248", JSON.stringify(onHtml));
+const onWrap = await glassOn("http://othersite.test/dark-wrap.html");
+check("a dark site painted on a wrapper gets the dark glass", /\bdark\b/.test(onWrap.wrap) && onWrap.page === "16, 18, 22" && onWrap.ink === "232, 234, 238", JSON.stringify(onWrap));
+const onLight = await glassOn("http://othersite.test/surah/112.html");
+check("a light site keeps the light glass", !/\bdark\b/.test(onLight.wrap) && onLight.page === "251, 247, 239" && onLight.ink === "43, 33, 24", JSON.stringify(onLight));
 
 check("no page errors", errors.length === 0, errors.join(" | ").slice(0, 300));
 console.log(failures ? `\n${failures} FAILED` : "\nALL PASSED");

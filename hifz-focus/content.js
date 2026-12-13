@@ -769,12 +769,45 @@
   // the page's actual background and text color and use those everywhere.
   const theme = { key: "", dark: false };
   const rgbOf = (str) => (String(str).match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+  // A color that is really painted (not see-through), as [r, g, b]; otherwise null.
+  const solid = (str) => {
+    const m = /rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:[,/ ]+([\d.]+%?))?/.exec(str || "");
+    if (!m) return null;
+    const a = m[4] === undefined ? 1 : m[4].endsWith("%") ? parseFloat(m[4]) / 100 : Number(m[4]);
+    return a > 0.5 ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+  };
+  const lumOf = (c) => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+  // On another website the colors are those the Quran's text sits on: the nearest painted
+  // background behind the first marked word, and the text color there. A site often paints
+  // its page on <html> or on a wrapper and leaves <body> see-through, and reading only the
+  // body called such a dark page white: light glass with a bright rim over a dark site.
+  function awayColors() {
+    let page = null;
+    let ink = null;
+    const word = document.querySelector("[data-word-location]");
+    for (let el = word ? word.parentElement : document.body; el && !page; el = el.parentElement) {
+      const cs = getComputedStyle(el);
+      page = solid(cs.backgroundColor);
+      // The text color in force there; on <html> itself that is the body's.
+      if (page) ink = solid((el === document.documentElement ? getComputedStyle(document.body) : cs).color);
+    }
+    if (!page) {
+      // Nothing painted at all: the browser's own page, dark when the site asks for that.
+      const scheme = getComputedStyle(document.documentElement).colorScheme || "";
+      page = /dark/.test(scheme) && matchMedia("(prefers-color-scheme: dark)").matches ? [18, 18, 18] : [255, 255, 255];
+    }
+    if (!ink) ink = solid(getComputedStyle(document.body).color);
+    // Text that would not show on that page (a color meant for another part of the site).
+    if (!ink || Math.abs(lumOf(ink) - lumOf(page)) < 0.4) ink = lumOf(page) < 0.4 ? [240, 243, 248] : [31, 26, 20];
+    return { page, ink };
+  }
   function syncTheme() {
     if (!document.body) return false;
     const cs = getComputedStyle(document.body);
     let page = rgbOf(cs.backgroundColor);
-    const ink = rgbOf(cs.color);
+    let ink = rgbOf(cs.color);
     if (page.length < 3 || /rgba\([^)]*,\s*0\)$/.test(cs.backgroundColor) || cs.backgroundColor === "transparent") page = [255, 255, 255];
+    if (AWAY) ({ page, ink } = awayColors());
     if (ink.length < 3) return false;
     const key = page.join() + "|" + ink.join();
     if (key === theme.key) return false;

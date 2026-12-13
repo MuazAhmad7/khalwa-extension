@@ -182,6 +182,10 @@ so a mark made on one site shows on the others.
 - What is memorized has a green wash there; the session's other ayahs are dimmed. The
   site's own translation is not hidden with the eye, and the hover buttons
   ("Session up to here") are quran.com's only.
+- The glass is light or dark with the page the text sits on: the nearest painted
+  background behind the first marked word, then `<html>`, then the browser's own page.
+  Many sites paint their page on `<html>` or on a wrapper and leave `<body>` see-through;
+  reading only the body drew light glass with a bright rim over such a dark site.
 - **Reciting another surah there** takes the page to that surah on the same site, and
   listening goes on, as on quran.com. A site's addresses are its own, so `adapt.js` works
   them out from the page: its address with the surah's number changed, its list or menu
