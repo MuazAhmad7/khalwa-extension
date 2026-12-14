@@ -8,7 +8,7 @@
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), dark = matchMedia("(prefers-color-scheme: dark)");
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), smooth = (t) => t * t * (3 - 2 * t);
 
-  const STEP = 0.55;                                         // how much scrolling a point gets, in screens
+  const STEP = 0.7;                                          // how much scrolling a point gets, in screens
   const last = points.length;                                // 0 is the opening, 1 to 4 the points
   const spot = [{ x: 79.7, y: 20.3 }, ...points.map((p) => ({ x: parseFloat(p.style.getPropertyValue("--x")), y: parseFloat(p.style.getPropertyValue("--y")) }))];
 
@@ -105,9 +105,9 @@
   }
 
 
+  const unpeek = () => { clearTimeout(unhover); unhover = setTimeout(() => { hover = null; show(); wake(); }, 220); };
   points.forEach((p, i) => {
     const peek = () => { clearTimeout(unhover); hover = i + 1; hoverY = scrollY; show(); wake(); };
-    const unpeek = () => { clearTimeout(unhover); unhover = setTimeout(() => { hover = null; show(); wake(); }, 220); };
     p.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") peek(); });
     p.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") unpeek(); });
     p.addEventListener("focus", () => { if (p.matches(":focus-visible")) peek(); });
@@ -118,6 +118,11 @@
       show(); wake();
     });
   });
+
+  // A previewed point stays open while the mouse is inside its bubble, so it can be read and
+  // its links reached; it closes when the mouse leaves the bubble too.
+  bubble.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && hover !== null) clearTimeout(unhover); });
+  bubble.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && hover !== null) unpeek(); });
 
   glass(bubble, (w) => ({ radius: w / 2, bezel: Math.round(w * 0.16), strength: Math.round(w * 0.12), magnify: 0.04, edge: w * 0.11, blur: 6 }));
   $$(".tile").forEach((t) => glass(t, () => ({ radius: 28, bezel: 30, strength: 24, magnify: 0.02, edge: 20, blur: dark.matches ? 6 : 5 })));

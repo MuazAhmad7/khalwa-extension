@@ -75,7 +75,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 /* The ring. The track is tall; its screen stays put while you scroll through the points. */
 /* Its height is site.js's STEP for each of the four points, 0.35 of a screen for the ring to
    close, and the screen itself. */
-.track { position: relative; height: 355vh; height: 355svh; }
+.track { position: relative; height: 415vh; height: 415svh; }
 .stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; overflow: hidden; isolation: isolate; background: var(--stage-haze); }
 .dots { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
 .stage header { padding: 28px 32px 0; }
