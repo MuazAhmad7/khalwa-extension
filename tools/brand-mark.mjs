@@ -4,7 +4,8 @@
 // shader, at the size the site shows them on a laptop), written out as SVG circles.
 //   brand/mark/khalwa-halftone.svg        for a light background
 //   brand/mark/khalwa-halftone-dark.svg   for a dark background (and .png of both, transparent)
-//   brand/floating/garden-mark.png        the dark one floating above the laptop in the garden photo
+//   brand/floating/garden-mark.png        the dark one floating above the laptop in the garden photo,
+//                                         with "youtube.com opens in 2 ayahs" beside its dot
 // Usage: node tools/brand-mark.mjs
 import fs from "fs"; import path from "path";
 import { chromium, ROOT, BRAND, python } from "./brand-harness.mjs";
@@ -88,7 +89,16 @@ if (fs.existsSync(PHOTO)) {
   const crop = [0, 200, 3000, 3750], out = [2400, 3000], k = out[0] / crop[2];
   const at = [1640, 1210], radius = 380;                   // the ring's middle and radius, in the photo's pixels: over the keyboard, clear of the lid
   const scale = (radius * k) / R, left = (at[0] - crop[0]) * k - CX * scale, top = (at[1] - crop[1]) * k - CY * scale;
-  const mark = fs.readFileSync(path.join(OUT, "khalwa-halftone-dark.svg"), "utf8");
+  // Beside the ring's dot, what the site types there when it opens: "youtube.com opens in 2 ayahs",
+  // the address in full white and the rest softer, at the site's sizes (16px and 24px from the dot
+  // on a 320px ring).
+  const s = DIAL / 100, says = DIAL * 0.05, tip = [CX - DIAL / 2 + 79.7 * s, CY - DIAL / 2 + 20.3 * s];
+  // As on the site, the dots step aside for the words: none within the line's box and a margin.
+  const box = [tip[0] + DIAL * 0.075 - says * 0.6, tip[1] - says * 1.1, tip[0] + DIAL * 0.075 + says * 13.6, tip[1] + says * 1.1];
+  const mark = fs.readFileSync(path.join(OUT, "khalwa-halftone-dark.svg"), "utf8")
+    .replace(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"\/>/g, (c, x, y, r) => (+x + +r > box[0] && +x - +r < box[2] && +y + +r > box[1] && +y - +r < box[3] ? "" : c))
+    .replace("<svg ", '<svg overflow="visible" ').replace("</svg>",
+    `<filter id="says-shade" x="-10%" y="-60%" width="120%" height="220%"><feDropShadow dx="0" dy="0" stdDeviation="${(says * 0.35).toFixed(2)}" flood-color="rgb(4,10,8)" flood-opacity=".95"/></filter>\n<text x="${(tip[0] + DIAL * 0.075).toFixed(2)}" y="${(tip[1] + says * 0.36).toFixed(2)}" font-family="${FONT}" font-size="${says.toFixed(2)}" font-weight="400" fill="rgb(240,243,248)" filter="url(#says-shade)">youtube.com<tspan fill-opacity=".7"> opens in 2 ayahs</tspan></text>\n</svg>`);
   const shot = await browser.newPage({ viewport: { width: out[0], height: out[1] }, deviceScaleFactor: 1 });
   await shot.setContent(`<!doctype html><html><body style="margin:0;overflow:hidden;background:#000">
     <img src="data:image/jpeg;base64,${fs.readFileSync(PHOTO).toString("base64")}" style="position:absolute;left:${-crop[0] * k}px;top:${-crop[1] * k}px;width:${3000 * k}px">
